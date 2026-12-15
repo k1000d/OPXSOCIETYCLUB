@@ -11,30 +11,32 @@ export function CollectivePage() {
         <p className="font-mono-tech text-[11px] text-[#8E8E8E]">
           DOSSIER // ARTISTIC PRACTICE & MEMBERS
         </p>
-        <h1 className="mt-1 font-display text-4xl font-bold text-white">
+        <h1 className="mt-1 wrap-break-word font-display text-3xl font-bold text-white sm:text-4xl">
           {settings.collective_name}
         </h1>
       </div>
 
       {/* Artistic Statement & ASCII Emblem (no stock imagery) */}
-      <section className="grid gap-8 border border-[#262626] bg-[#050505] p-6 lg:grid-cols-[1.35fr_0.65fr]">
-        <div className="space-y-4">
+      <section className="grid min-w-0 gap-6 border border-[#262626] bg-[#050505] p-4 sm:gap-8 sm:p-6 lg:grid-cols-[1.35fr_0.65fr]">
+        <div className="min-w-0 space-y-4">
           <p className="font-mono-tech text-[11px] tracking-widest text-[#8E8E8E]">
             01 // ARTISTIC STATEMENT
           </p>
-          <p className="font-display text-2xl leading-snug text-white">{info.statement}</p>
+          <p className="wrap-break-word font-display text-xl leading-snug text-white sm:text-2xl">
+            {info.statement}
+          </p>
           <p className="max-w-2xl font-mono-tech text-xs leading-relaxed text-[#A3A3A3]">
             {settings.collective_description}
           </p>
         </div>
 
-        <div className="flex flex-col justify-between border border-[#262626] bg-black p-5 font-mono-tech text-xs">
+        <div className="flex min-w-0 flex-col justify-between border border-[#262626] bg-black p-4 font-mono-tech text-xs sm:p-5">
           <pre className="text-white leading-tight" aria-hidden="true">
             {':)'}
           </pre>
           <div className="mt-6 space-y-1 border-t border-[#1F1F1F] pt-3 text-[11px] text-[#8E8E8E]">
-            <p>ENTITY: {settings.collective_name}</p>
-            <p>
+            <p className="wrap-break-word">ENTITY: {settings.collective_name}</p>
+            <p className="break-all">
               CONTACT:{' '}
               <a
                 href={`mailto:${info.contact_email}`}
@@ -56,9 +58,9 @@ export function CollectivePage() {
             return (
               <div
                 key={idx}
-                className="flex flex-wrap items-center justify-between gap-4 px-4 py-3 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs sm:gap-4"
               >
-                <div className="flex items-center gap-4">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-4">
                   <span className="text-[#525252]">[{String(idx + 1).padStart(2, '0')}]</span>
                   <span className="font-semibold text-white">{member.name}</span>
                   <span className="text-[#8E8E8E]">— {member.role}</span>
@@ -80,25 +82,25 @@ export function CollectivePage() {
       </section>
 
       {/* Exhibitions & Collaborations */}
-      <section className="grid gap-8 lg:grid-cols-2 font-mono-tech text-xs">
-        <div className="border border-[#262626] bg-[#050505] p-5">
+      <section className="grid min-w-0 gap-6 font-mono-tech text-xs sm:gap-8 lg:grid-cols-2">
+        <div className="min-w-0 border border-[#262626] bg-[#050505] p-4 sm:p-5">
           <h2 className="border-b border-[#262626] pb-3 text-[11px] tracking-widest text-[#8E8E8E]">
             03 // EXHIBITIONS & PERFORMANCES
           </h2>
           <ul className="divide-y divide-[#1F1F1F]">
             {info.exhibitions.map((ex, i) => (
-              <li key={i} className="flex items-center justify-between gap-4 py-3">
-                <div>
+              <li key={i} className="flex flex-wrap items-center justify-between gap-2 py-3 sm:gap-4">
+                <div className="min-w-0">
                   <p className="font-semibold text-white">{ex.title}</p>
                   <p className="mt-0.5 text-[#8E8E8E]">{ex.venue}</p>
                 </div>
-                <span className="text-[#D4D4D4]">[{ex.year}]</span>
+                <span className="shrink-0 text-[#D4D4D4]">[{ex.year}]</span>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="border border-[#262626] bg-[#050505] p-5">
+        <div className="min-w-0 border border-[#262626] bg-[#050505] p-4 sm:p-5">
           <h2 className="border-b border-[#262626] pb-3 text-[11px] tracking-widest text-[#8E8E8E]">
             04 // COLLABORATIONS & EXTERNAL LINKS
           </h2>

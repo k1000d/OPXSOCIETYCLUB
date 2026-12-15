@@ -76,9 +76,9 @@ export function StorageMonitor({ compact = false }: StorageMonitorProps) {
   const filledSegments = Math.round((pct / 100) * segmentsTotal);
 
   return (
-    <div className="border border-[#333333] bg-[#050505] p-4 font-mono-tech text-xs">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
+    <div className="min-w-0 border border-[#333333] bg-[#050505] p-3 font-mono-tech text-xs sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <span className="font-semibold text-white">COLLECTIVE_STORAGE://</span>
           <span className="text-white">
             {formatMB(used)} / {formatMB(quota)}
@@ -87,16 +87,19 @@ export function StorageMonitor({ compact = false }: StorageMonitorProps) {
           <span className="text-[#A3A3A3]">AVAILABLE: {formatMB(storageStats.remaining_bytes)}</span>
         </div>
 
-        <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1.5 font-medium" style={{ color: barColor }}>
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <span
+            className="flex min-w-0 items-center gap-1.5 break-all font-medium sm:break-normal"
+            style={{ color: barColor }}
+          >
             {isCritical ? (
-              <OctagonAlert className="h-3.5 w-3.5" aria-hidden="true" />
+              <OctagonAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             ) : isWarning ? (
-              <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             ) : (
-              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             )}
-            SYSTEM_STATUS: {statusText}
+            <span>SYSTEM_STATUS: {statusText}</span>
           </span>
           <button
             type="button"
@@ -104,7 +107,7 @@ export function StorageMonitor({ compact = false }: StorageMonitorProps) {
             disabled={statsRefreshing}
             title="Refresh cloud storage telemetry"
             aria-label="Refresh cloud storage telemetry"
-            className="border border-[#333333] p-1 text-[#8E8E8E] hover:border-white hover:text-white transition-colors disabled:opacity-50"
+            className="shrink-0 border border-[#333333] p-1.5 text-[#8E8E8E] transition-colors hover:border-white hover:text-white disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${statsRefreshing ? 'animate-spin' : ''}`} />
           </button>
@@ -113,7 +116,7 @@ export function StorageMonitor({ compact = false }: StorageMonitorProps) {
 
       {/* Retro terminal segmented progress bar */}
       <div
-        className="mt-3 grid gap-1"
+        className="mt-3 grid gap-0.5 sm:gap-1"
         style={{ gridTemplateColumns: `repeat(${segmentsTotal}, minmax(0, 1fr))` }}
         role="progressbar"
         aria-valuenow={Math.round(pct)}
@@ -137,7 +140,7 @@ export function StorageMonitor({ compact = false }: StorageMonitorProps) {
       </div>
 
       {!compact && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#1F1F1F] pt-2.5 text-[11px] text-[#737373]">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#1F1F1F] pt-2.5 text-[11px] text-[#737373] sm:gap-3">
           <div className="flex flex-wrap items-center gap-4">
             <span>STORED FILES: {storageStats.file_count}</span>
             <span>PROJECTS: {storageStats.project_count}</span>

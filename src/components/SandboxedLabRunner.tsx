@@ -110,21 +110,21 @@ export function SandboxedLabRunner({ project }: SandboxedLabRunnerProps) {
   if (project.project_type === 'external') {
     if (!safeExternal) {
       return (
-        <div className="flex h-[420px] items-center justify-center border border-[#262626] bg-black p-6 font-mono-tech text-xs text-[#D4D4D4]">
+        <div className="flex h-[300px] items-center justify-center border border-[#262626] bg-black p-6 font-mono-tech text-xs text-[#D4D4D4] sm:h-[420px]">
           Invalid or unsafe external project URL.
         </div>
       );
     }
     if (!externalLoaded) {
       return (
-        <div className="flex h-[420px] flex-col items-center justify-center border border-[#262626] bg-black p-6 text-center font-mono-tech">
+        <div className="flex min-h-[300px] flex-col items-center justify-center border border-[#262626] bg-black p-4 text-center font-mono-tech sm:h-[420px] sm:p-6">
           <p className="text-xs text-[#8E8E8E]">EXTERNAL SANDBOXED EMBED (ON-DEMAND LOAD)</p>
-          <p className="mt-2 max-w-md text-xs text-white">{safeExternal}</p>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          <p className="mt-2 max-w-full break-all text-xs text-white sm:max-w-md">{safeExternal}</p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => setExternalLoaded(true)}
-              className="flex items-center gap-2 bg-white px-4 py-2 text-xs font-semibold text-black"
+              className="flex min-h-9 items-center gap-2 bg-white px-4 py-2 text-xs font-semibold text-black"
             >
               <Play className="h-3.5 w-3.5" />
               MOUNT EMBED
@@ -133,7 +133,7 @@ export function SandboxedLabRunner({ project }: SandboxedLabRunnerProps) {
               href={safeExternal}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 border border-[#404040] px-3 py-2 text-xs text-white hover:bg-white hover:text-black"
+              className="flex min-h-9 items-center gap-1.5 border border-[#404040] px-3 py-2 text-xs text-white hover:bg-white hover:text-black"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               OPEN EXTERNAL
@@ -143,7 +143,7 @@ export function SandboxedLabRunner({ project }: SandboxedLabRunnerProps) {
       );
     }
     return (
-      <div className="relative h-[420px] w-full border border-[#262626] bg-black">
+      <div className="relative h-[300px] w-full border border-[#262626] bg-black sm:h-[420px]">
         <iframe
           title={project.title}
           src={safeExternal}
@@ -156,20 +156,20 @@ export function SandboxedLabRunner({ project }: SandboxedLabRunnerProps) {
   }
 
   return (
-    <div className="border border-[#333333] bg-black font-mono-tech">
-      <div className="flex items-center justify-between border-b border-[#262626] bg-[#080808] px-3 py-1.5 text-[11px] text-[#8E8E8E]">
-        <span className="flex items-center gap-1.5">
-          <ShieldAlert className="h-3.5 w-3.5 text-white" />
-          SANDBOX://OPAQUE_ORIGIN (NO STORAGE OR ADMIN ACCESS)
+    <div className="min-w-0 border border-[#333333] bg-black font-mono-tech">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#262626] bg-[#080808] px-3 py-1.5 text-[11px] text-[#8E8E8E]">
+        <span className="flex min-w-0 items-center gap-1.5">
+          <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-white" />
+          <span className="wrap-break-word">SANDBOX://OPAQUE_ORIGIN (NO STORAGE OR ADMIN ACCESS)</span>
         </span>
-        <span className="uppercase text-white">[{project.project_type}]</span>
+        <span className="shrink-0 uppercase text-white">[{project.project_type}]</span>
       </div>
       <iframe
         title={project.title}
         srcDoc={srcDoc}
         sandbox="allow-scripts"
         referrerPolicy="no-referrer"
-        className="h-[420px] w-full border-0 bg-black"
+        className="h-[300px] w-full border-0 bg-black sm:h-[420px]"
       />
     </div>
   );

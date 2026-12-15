@@ -9,7 +9,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { formatBytes } from '../lib/formatters';
 import { usePlatformData } from '../lib/platformDataContext';
 import { useCollectiveSession } from '../lib/sessionContext';
@@ -81,6 +81,18 @@ export function FileExplorer({
   const [folderAccessCode, setFolderAccessCode] = useState('');
   const [unlockingFolder, setUnlockingFolder] = useState(false);
   const [unlockError, setUnlockError] = useState<string | null>(null);
+  const [isMdUp, setIsMdUp] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)').matches : true,
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onChange = () => setIsMdUp(mq.matches);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   const activeFolderId =
     currentFolderId && scopedFolders.some((f) => f.id === currentFolderId)
@@ -336,9 +348,9 @@ export function FileExplorer({
       </div>
 
       {/* Command & Breadcrumb Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#262626] px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#262626] px-3 py-2.5 sm:px-4">
         {/* Breadcrumbs */}
-        <div className="flex flex-wrap items-center gap-1 text-xs">
+        <div className="flex min-w-0 flex-wrap items-center gap-1 text-xs">
           <span className="text-[#737373]">PATH:</span>
           {breadcrumbs.map((b, idx) => (
             <React.Fragment key={b.id}>
@@ -349,7 +361,7 @@ export function FileExplorer({
                   setCurrentFolderId(b.id);
                   setPage(1);
                 }}
-                className={`px-1 py-0.5 transition-colors ${
+                className={`max-w-full break-all px-1.5 py-0.5 text-left transition-colors ${
                   idx === breadcrumbs.length - 1
                     ? 'bg-white text-black font-semibold'
                     : 'text-[#D4D4D4] underline decoration-[#525252] hover:text-white'
@@ -362,8 +374,8 @@ export function FileExplorer({
         </div>
 
         {/* Controls */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 lg:w-auto">
+          <div className="relative min-w-0 flex-1 sm:flex-initial">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#737373]" />
             <input
               type="search"
@@ -373,7 +385,7 @@ export function FileExplorer({
                 setPage(1);
               }}
               placeholder="grep files..."
-              className="w-40 border border-[#333333] bg-black py-1 pl-8 pr-2.5 text-xs text-white focus:border-white focus:outline-none sm:w-52"
+              className="min-h-8 w-full border border-[#333333] bg-black py-1 pl-8 pr-2.5 text-xs text-white focus:border-white focus:outline-none sm:w-52"
             />
           </div>
 
@@ -381,7 +393,7 @@ export function FileExplorer({
             aria-label="Sort files by"
             value={sortField}
             onChange={(e) => setSortField(e.target.value as SortField)}
-            className="border border-[#333333] bg-black px-2 py-1 text-xs text-white"
+            className="min-h-8 border border-[#333333] bg-black px-2 py-1 text-xs text-white"
           >
             <option value="name">SORT: NAME</option>
             <option value="size">SORT: SIZE</option>
@@ -393,7 +405,7 @@ export function FileExplorer({
             type="button"
             onClick={() => setSortAsc((v) => !v)}
             aria-label="Toggle sort order"
-            className="border border-[#333333] bg-black p-1.5 text-white hover:bg-white hover:text-black"
+            className="flex min-h-8 min-w-8 items-center justify-center border border-[#333333] bg-black p-1.5 text-white hover:bg-white hover:text-black"
           >
             <ArrowUpDown className="h-3.5 w-3.5" />
           </button>
@@ -403,7 +415,7 @@ export function FileExplorer({
               type="button"
               onClick={() => setViewMode('list')}
               aria-label="List view"
-              className={`p-1.5 ${viewMode === 'list' ? 'bg-white text-black' : 'text-[#8E8E8E]'}`}
+              className={`min-h-8 p-1.5 ${viewMode === 'list' ? 'bg-white text-black' : 'text-[#8E8E8E]'}`}
             >
               <List className="h-3.5 w-3.5" />
             </button>
@@ -411,7 +423,7 @@ export function FileExplorer({
               type="button"
               onClick={() => setViewMode('grid')}
               aria-label="Grid view"
-              className={`p-1.5 ${viewMode === 'grid' ? 'bg-white text-black' : 'text-[#8E8E8E]'}`}
+              className={`min-h-8 p-1.5 ${viewMode === 'grid' ? 'bg-white text-black' : 'text-[#8E8E8E]'}`}
             >
               <Grid className="h-3.5 w-3.5" />
             </button>
@@ -421,7 +433,7 @@ export function FileExplorer({
             <button
               type="button"
               onClick={() => setCreatingFolder((v) => !v)}
-              className="flex items-center gap-1.5 border border-[#404040] bg-black px-2.5 py-1 text-xs text-white hover:bg-white hover:text-black"
+              className="flex min-h-8 items-center gap-1.5 border border-[#404040] bg-black px-2.5 py-1 text-xs text-white hover:bg-white hover:text-black"
             >
               <FolderPlus className="h-3.5 w-3.5" />
               MKDIR
@@ -445,7 +457,7 @@ export function FileExplorer({
                 onOpenAccess();
               }
             }}
-            className="flex items-center gap-1.5 bg-white px-3 py-1 text-xs font-semibold text-black hover:bg-[#D4D4D4] whitespace-nowrap shrink-0"
+            className="flex min-h-8 items-center gap-1.5 bg-white px-3 py-1 text-xs font-semibold text-black hover:bg-[#D4D4D4] whitespace-nowrap shrink-0"
           >
             <Upload className="h-3.5 w-3.5" />
             UPLOAD
@@ -456,7 +468,7 @@ export function FileExplorer({
       {creatingFolder && (
         <form
           onSubmit={handleCreateFolder}
-          className="flex flex-wrap items-center gap-2 border-b border-[#262626] bg-[#080808] px-4 py-2.5"
+          className="flex flex-wrap items-center gap-2 border-b border-[#262626] bg-[#080808] px-3 py-2.5 sm:px-4"
         >
           <span className="text-xs text-[#8E8E8E]">mkdir</span>
           <input
@@ -464,19 +476,19 @@ export function FileExplorer({
             value={newFolderName}
             onChange={(e) => setNewFolderName(e.target.value)}
             placeholder="NEW_FOLDER_NAME"
-            className="border border-[#404040] bg-black px-3 py-1 text-xs text-white"
+            className="min-w-0 flex-1 border border-[#404040] bg-black px-3 py-1.5 text-xs text-white sm:flex-initial"
             required
           />
           <button
             type="submit"
-            className="bg-white px-3 py-1 text-xs font-semibold text-black"
+            className="min-h-8 bg-white px-3 py-1 text-xs font-semibold text-black"
           >
             CREATE
           </button>
           <button
             type="button"
             onClick={() => setCreatingFolder(false)}
-            className="px-2 py-1 text-xs text-[#8E8E8E] underline"
+            className="min-h-8 px-2 py-1 text-xs text-[#8E8E8E] underline"
           >
             cancel
           </button>
@@ -502,13 +514,13 @@ export function FileExplorer({
         </div>
       )}
 
-      <div className="grid lg:grid-cols-[270px_1fr]">
+      <div className="grid min-w-0 lg:grid-cols-[270px_1fr]">
         {/* Left Retro Directory Tree */}
-        <aside className="border-b border-[#262626] bg-[#050505] p-3 lg:border-b-0 lg:border-r">
+        <aside className="min-w-0 border-b border-[#262626] bg-[#050505] p-3 lg:border-b-0 lg:border-r">
           <p className="mb-2 border-b border-[#1F1F1F] pb-1.5 text-[11px] text-[#737373]">
             MOUNT://TREE
           </p>
-          <ul className="space-y-0.5 text-xs">
+          <ul className="max-h-52 space-y-0.5 overflow-y-auto text-xs lg:max-h-none">
             {scopedFolders.map((f) => {
               const depth = Math.max(0, f.path.split('/').length - 2);
               const sizeEntry = folderSizes[f.id];
@@ -522,14 +534,14 @@ export function FileExplorer({
                       setSearchQuery('');
                       setPage(1);
                     }}
-                    style={{ paddingLeft: `${6 + depth * 12}px` }}
-                    className={`flex w-full items-center justify-between gap-2 py-1 pr-2 text-left transition-colors ${
+                    style={{ paddingLeft: `${6 + Math.min(depth, 5) * 10}px` }}
+                    className={`flex w-full items-center justify-between gap-2 py-1.5 pr-2 text-left transition-colors ${
                       isSelected
                         ? 'bg-white text-black font-semibold'
                         : 'text-[#A3A3A3] hover:bg-[#141414] hover:text-white'
                     }`}
                   >
-                    <span className="flex items-center gap-1.5 truncate">
+                    <span className="flex min-w-0 items-center gap-1.5 truncate">
                       <span className={isSelected ? 'text-black' : 'text-[#525252]'}>
                         {depth > 0 ? '├─' : '■'}
                       </span>
@@ -551,7 +563,7 @@ export function FileExplorer({
         </aside>
 
         {/* Right File & Subdirectory Viewport */}
-        <div className="min-h-[380px] p-4">
+        <div className="min-w-0 min-h-[320px] p-3 sm:min-h-[380px] sm:p-4">
           {childFolders.length > 0 && (
             <div className="mb-6">
               <p className="mb-2 text-[11px] text-[#737373]">
@@ -604,7 +616,7 @@ export function FileExplorer({
             </div>
           )}
 
-          <div className="mb-2 flex items-center justify-between text-[11px] text-[#737373]">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#737373]">
             <span>OBJECTS ({visibleFiles.length})</span>
             {currentFolder && folderSizes[currentFolder.id] && (
               <span>DIR_ACCUMULATED_SIZE: {formatBytes(folderSizes[currentFolder.id].total_bytes)}</span>
@@ -612,13 +624,13 @@ export function FileExplorer({
           </div>
 
           {!isFolderUnlocked && currentFolder ? (
-            <div className="border border-[#404040] bg-[#080808] p-6 text-xs">
+            <div className="border border-[#404040] bg-[#080808] p-4 text-xs sm:p-6">
               <div className="flex items-center gap-2 font-semibold text-white">
-                <Lock className="h-4 w-4" aria-hidden="true" />
+                <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>RESTRICTED DIRECTORY // ACCESS CODE REQUIRED</span>
               </div>
-              <p className="mt-2 text-[#A3A3A3]">
-                Folder <span className="text-white">{currentFolder.path}</span> is protected. Enter
+              <p className="mt-2 wrap-break-word text-[#A3A3A3]">
+                Folder <span className="break-all text-white">{currentFolder.path}</span> is protected. Enter
                 the folder or workshop access code, or unlock Contributor/Admin access.
               </p>
               <form onSubmit={handleUnlockCurrentFolder} className="mt-4 flex flex-wrap gap-2">
@@ -627,20 +639,20 @@ export function FileExplorer({
                   value={folderAccessCode}
                   onChange={(e) => setFolderAccessCode(e.target.value)}
                   placeholder="Enter access code"
-                  className="border border-[#404040] bg-black px-3 py-1.5 text-white focus:border-white focus:outline-none"
+                  className="w-full border border-[#404040] bg-black px-3 py-2 text-white focus:border-white focus:outline-none sm:w-auto"
                   required
                 />
                 <button
                   type="submit"
                   disabled={unlockingFolder}
-                  className="bg-white px-4 py-1.5 font-semibold text-black hover:bg-[#D4D4D4] disabled:opacity-50"
+                  className="min-h-9 bg-white px-4 py-1.5 font-semibold text-black hover:bg-[#D4D4D4] disabled:opacity-50"
                 >
                   {unlockingFolder ? 'VERIFYING...' : 'UNLOCK DIRECTORY'}
                 </button>
                 <button
                   type="button"
                   onClick={onOpenAccess}
-                  className="border border-[#404040] px-3 py-1.5 text-[#D4D4D4] hover:border-white hover:text-white"
+                  className="min-h-9 border border-[#404040] px-3 py-1.5 text-[#D4D4D4] hover:border-white hover:text-white"
                 >
                   CONTRIBUTOR / ADMIN LOGIN
                 </button>
@@ -684,7 +696,7 @@ export function FileExplorer({
                 ),
               )}
             </div>
-          ) : (
+          ) : isMdUp ? (
             <div className="overflow-x-auto border border-[#262626]">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
@@ -712,6 +724,22 @@ export function FileExplorer({
                   ))}
                 </tbody>
               </table>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {pagedFiles.map((file) => (
+                <FileListRow
+                  key={file.id}
+                  file={file}
+                  isAdmin={isAdmin}
+                  mobileCard
+                  onDownload={handleDownload}
+                  onCopyShareLink={handleCopyShareLink}
+                  onDelete={handleDeleteFile}
+                  onUploadPreview={handleUploadPreview}
+                  onRemovePreview={handleRemovePreview}
+                />
+              ))}
             </div>
           )}
 

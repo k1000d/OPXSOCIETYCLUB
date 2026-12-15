@@ -45,21 +45,21 @@ export function Header({ activeSection, onNavigate, onOpenAccessModal }: HeaderP
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#262626] bg-black/95">
-      <div className="mx-auto flex h-12 max-w-[1440px] items-center justify-between gap-6 px-4 sm:px-6">
-        {/* Zone 1: Single-line collective wordmark */}
+      <div className="mx-auto flex min-h-12 max-w-[1440px] items-center justify-between gap-2 px-3 py-1.5 sm:h-12 sm:gap-4 sm:px-6 sm:py-0">
+        {/* Zone 1: Single-line collective wordmark (truncates gracefully on narrow mobile) */}
         <a
           href="#/home"
           onClick={(e) => {
             e.preventDefault();
             onNavigate('home');
           }}
-          className="font-display text-base font-bold tracking-wider text-white hover:underline whitespace-nowrap shrink-0"
+          className="min-w-0 truncate font-display text-xs font-bold tracking-wider text-white hover:underline sm:text-sm md:shrink-0 md:text-base"
         >
           {settings.collective_name}
         </a>
 
         {/* Zone 2: Experimental underlined monospace navigation links */}
-        <nav className="hidden md:flex items-center gap-6 font-mono-tech text-xs" aria-label="Primary navigation">
+        <nav className="hidden md:flex items-center gap-5 lg:gap-6 font-mono-tech text-xs" aria-label="Primary navigation">
           {NAV_ITEMS.map((item) => {
             const active = activeSection === item.id;
             return (
@@ -83,14 +83,14 @@ export function Header({ activeSection, onNavigate, onOpenAccessModal }: HeaderP
         </nav>
 
         {/* Zone 3: Session role action + permanent visible LOG OUT when authenticated + mobile menu toggle */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => {
               if (session.role === 'admin') onNavigate('admin');
               else onOpenAccessModal();
             }}
-            className="border border-[#404040] bg-black px-3 py-1 font-mono-tech text-xs text-white hover:border-white hover:bg-white hover:text-black transition-colors whitespace-nowrap shrink-0"
+            className="min-h-8 border border-[#404040] bg-black px-2 py-1 font-mono-tech text-[11px] text-white transition-colors hover:border-white hover:bg-white hover:text-black sm:px-3 sm:text-xs whitespace-nowrap shrink-0"
           >
             {actionLabel}
           </button>
@@ -100,17 +100,29 @@ export function Header({ activeSection, onNavigate, onOpenAccessModal }: HeaderP
               type="button"
               onClick={handleLogOut}
               aria-label="Log out and restore public access"
-              className="flex items-center gap-1.5 border border-white bg-white px-2.5 py-1 font-mono-tech text-xs font-semibold text-black hover:bg-[#D4D4D4] transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:flex min-h-8 items-center gap-1.5 border border-white bg-white px-2.5 py-1 font-mono-tech text-xs font-semibold text-black transition-colors hover:bg-[#D4D4D4] whitespace-nowrap shrink-0"
             >
               <LogOut className="h-3 w-3" aria-hidden="true" />
               LOG OUT
             </button>
           )}
 
+          {isAuthenticated && (
+            <button
+              type="button"
+              onClick={handleLogOut}
+              aria-label="Log out and restore public access"
+              title="Log out"
+              className="flex h-8 w-8 items-center justify-center border border-white bg-white text-black transition-colors hover:bg-[#D4D4D4] sm:hidden shrink-0"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="flex h-8 w-8 items-center justify-center border border-[#262626] text-white md:hidden"
+            className="flex h-8 w-8 items-center justify-center border border-[#262626] text-white md:hidden shrink-0"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
           >
@@ -122,7 +134,7 @@ export function Header({ activeSection, onNavigate, onOpenAccessModal }: HeaderP
       {/* Mobile navigation drawer */}
       {mobileMenuOpen && (
         <nav
-          className="border-t border-[#262626] bg-black px-4 py-3 md:hidden"
+          className="border-t border-[#262626] bg-black px-3 py-3 sm:px-4 md:hidden"
           aria-label="Mobile navigation"
         >
           <div className="grid grid-cols-2 gap-2 font-mono-tech text-xs">
@@ -134,7 +146,7 @@ export function Header({ activeSection, onNavigate, onOpenAccessModal }: HeaderP
                   onNavigate(item.id);
                   setMobileMenuOpen(false);
                 }}
-                className={`border px-3 py-2 text-left transition-colors ${
+                className={`min-h-10 border px-3 py-2 text-left transition-colors ${
                   activeSection === item.id
                     ? 'border-white bg-white text-black font-semibold'
                     : 'border-[#262626] text-[#D4D4D4] underline decoration-[#404040]'
@@ -144,16 +156,29 @@ export function Header({ activeSection, onNavigate, onOpenAccessModal }: HeaderP
               </button>
             ))}
           </div>
-          {isAuthenticated && (
+          <div className="mt-3 grid grid-cols-1 gap-2 font-mono-tech text-xs">
             <button
               type="button"
-              onClick={handleLogOut}
-              className="mt-3 flex w-full items-center justify-center gap-2 border border-white bg-white py-2 font-mono-tech text-xs font-semibold text-black"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                if (session.role === 'admin') onNavigate('admin');
+                else onOpenAccessModal();
+              }}
+              className="flex min-h-10 w-full items-center justify-center border border-[#404040] bg-[#080808] py-2 text-white"
             >
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              LOG OUT ({session.role.toUpperCase()})
+              {session.role === 'admin' ? 'OPEN ADMIN CONSOLE' : 'ACCESS / AUTHENTICATE'}
             </button>
-          )}
+            {isAuthenticated && (
+              <button
+                type="button"
+                onClick={handleLogOut}
+                className="flex min-h-10 w-full items-center justify-center gap-2 border border-white bg-white py-2 font-semibold text-black"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                LOG OUT ({session.role.toUpperCase()})
+              </button>
+            )}
+          </div>
         </nav>
       )}
     </header>

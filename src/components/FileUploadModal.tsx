@@ -153,27 +153,27 @@ export function FileUploadModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 font-mono-tech"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-2 font-mono-tech sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="upload-modal-title"
     >
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col border border-white bg-black">
-        <div className="flex items-center justify-between border-b border-[#262626] px-6 py-3.5">
-          <h2 id="upload-modal-title" className="text-xs font-semibold text-white">
+      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col border border-white bg-black">
+        <div className="flex items-center justify-between gap-2 border-b border-[#262626] px-4 py-3 sm:px-6 sm:py-3.5">
+          <h2 id="upload-modal-title" className="min-w-0 truncate text-xs font-semibold text-white">
             OPX_STORAGE://UPLOAD_DISPATCHER
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close upload dialog"
-            className="border border-[#333333] p-1 text-[#8E8E8E] hover:text-white"
+            className="shrink-0 border border-[#333333] p-1.5 text-[#8E8E8E] hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto p-6 text-xs">
+        <div className="flex-1 space-y-4 overflow-y-auto p-4 text-xs sm:space-y-5 sm:p-6">
           {!configured ? (
             <div className="border border-amber-500/40 bg-amber-500/10 p-4 text-amber-200">
               <p className="font-semibold">CONFIGURATION_REQUIRED</p>
@@ -236,12 +236,12 @@ export function FileUploadModal({
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div>
+            <div className="min-w-0">
               <label className="block text-[#8E8E8E]">DESTINATION FOLDER</label>
               <select
                 value={effectiveFolderId}
                 onChange={(e) => setFolderId(e.target.value)}
-                className="mt-1.5 w-full border border-[#333333] bg-black px-3 py-2 text-white focus:border-white focus:outline-none"
+                className="mt-1.5 w-full max-w-full min-w-0 border border-[#333333] bg-black px-3 py-2 text-white focus:border-white focus:outline-none"
               >
                 {folders.map((f: FolderNode) => (
                   <option key={f.id} value={f.id}>
@@ -251,7 +251,7 @@ export function FileUploadModal({
               </select>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="block text-[#8E8E8E]">CONTRIBUTOR NAME (OPTIONAL)</label>
               <input
                 type="text"
@@ -262,7 +262,7 @@ export function FileUploadModal({
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="block text-[#8E8E8E]">PROJECT TITLE (OPTIONAL)</label>
               <input
                 type="text"
@@ -273,7 +273,7 @@ export function FileUploadModal({
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="block text-[#8E8E8E]">DESCRIPTION (OPTIONAL)</label>
               <input
                 type="text"
@@ -302,7 +302,7 @@ export function FileUploadModal({
           >
             <Upload className="mx-auto h-5 w-5 text-[#8E8E8E]" aria-hidden="true" />
             <p className="mt-2 text-white">DRAG &amp; DROP FILES OR SELECT FROM DEVICE</p>
-            <p className="mt-1 text-[11px] text-[#737373]">
+            <p className="mt-1 wrap-break-word text-[11px] text-[#737373]">
               ACCEPTED: {settings.allowed_extensions.join(' ')}
             </p>
             <input
@@ -315,7 +315,7 @@ export function FileUploadModal({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="mt-4 border border-[#404040] bg-black px-4 py-1.5 text-white hover:bg-white hover:text-black"
+              className="mt-4 min-h-9 border border-[#404040] bg-black px-4 py-1.5 text-white hover:bg-white hover:text-black"
             >
               BROWSE FILES
             </button>
@@ -329,9 +329,9 @@ export function FileUploadModal({
                   item.file.name,
                 );
                 return (
-                  <div key={item.id} className="border border-[#262626] bg-[#080808] p-3">
+                  <div key={item.id} className="min-w-0 border border-[#262626] bg-[#080808] p-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-white">{item.file.name}</span>
+                      <span className="min-w-0 flex-1 truncate text-white">{item.file.name}</span>
                       <div className="flex items-center gap-3 shrink-0">
                         <span className="text-[#8E8E8E]">{formatMB(item.file.size)}</span>
                         {item.status === 'done' && (
@@ -344,7 +344,7 @@ export function FileUploadModal({
                               setQueue((prev) => prev.filter((q) => q.id !== item.id))
                             }
                             aria-label={`Remove ${item.file.name}`}
-                            className="text-[#737373] hover:text-white"
+                            className="p-1 text-[#737373] hover:text-white"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -354,11 +354,11 @@ export function FileUploadModal({
 
                     {isProjectMediaCapable && item.status === 'queued' && (
                       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#1F1F1F] pt-2 text-[11px] text-[#8E8E8E]">
-                        <span>
+                        <span className="min-w-0 break-all">
                           PREVIEW MEDIA (MP4/WEBM/GIF/IMG):{' '}
                           {item.previewFile ? item.previewFile.name : 'NONE'}
                         </span>
-                        <label className="cursor-pointer border border-[#404040] px-2 py-0.5 text-white hover:bg-white hover:text-black">
+                        <label className="cursor-pointer border border-[#404040] px-2.5 py-1 text-white hover:bg-white hover:text-black shrink-0">
                           ATTACH PREVIEW
                           <input
                             type="file"
@@ -392,11 +392,11 @@ export function FileUploadModal({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-3 border-t border-[#262626] px-6 py-3.5 text-xs">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#262626] px-4 py-3 sm:gap-3 sm:px-6 sm:py-3.5 text-xs">
           <button
             type="button"
             onClick={onClose}
-            className="border border-[#333333] px-4 py-1.5 text-[#8E8E8E] hover:text-white"
+            className="min-h-9 border border-[#333333] px-4 py-1.5 text-[#8E8E8E] hover:text-white"
           >
             CLOSE
           </button>
@@ -412,7 +412,7 @@ export function FileUploadModal({
               queue.filter((q) => q.status === 'queued').length === 0
             }
             onClick={startUpload}
-            className="flex items-center gap-2 bg-white px-4 py-1.5 font-semibold text-black disabled:opacity-40"
+            className="flex min-h-9 items-center gap-2 bg-white px-4 py-1.5 font-semibold text-black disabled:opacity-40"
           >
             <FileUp className="h-3.5 w-3.5" />
             {uploadingAll ? 'UPLOADING...' : 'START UPLOAD'}

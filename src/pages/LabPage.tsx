@@ -174,8 +174,8 @@ export function LabPage() {
         </form>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[290px_1fr]">
-        <aside className="space-y-1.5 border border-[#262626] bg-[#050505] p-3 font-mono-tech">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-[290px_1fr]">
+        <aside className="min-w-0 space-y-1.5 border border-[#262626] bg-[#050505] p-3 font-mono-tech">
           <p className="border-b border-[#1F1F1F] pb-1.5 text-[11px] text-[#737373]">
             EXPERIMENTS://
           </p>
@@ -197,15 +197,15 @@ export function LabPage() {
                       setSelectedId(proj.id);
                       setShowCode(false);
                     }}
-                    className="flex-1 text-left"
+                    className="min-w-0 flex-1 text-left"
                   >
                     <p className={`text-[10px] uppercase ${active ? 'text-black/70' : 'text-[#8E8E8E]'}`}>
                       0{idx + 1} // {proj.project_type}
                     </p>
-                    <p className="mt-1 text-xs font-semibold underline decoration-[#525252]">
+                    <p className="mt-1 wrap-break-word text-xs font-semibold underline decoration-[#525252]">
                       {proj.title}
                     </p>
-                    <p className={`mt-1 text-[11px] ${active ? 'text-black/80' : 'text-[#737373]'}`}>
+                    <p className={`mt-1 truncate text-[11px] ${active ? 'text-black/80' : 'text-[#737373]'}`}>
                       {proj.creator_name || 'TD.BIO + OPX SOCIETY CLUB'}
                     </p>
                   </button>
@@ -214,7 +214,7 @@ export function LabPage() {
                       type="button"
                       onClick={() => handleDelete(proj.id)}
                       aria-label={`Delete ${proj.title}`}
-                      className="p-1 opacity-70 hover:opacity-100"
+                      className="shrink-0 p-1.5 opacity-70 hover:opacity-100"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -226,10 +226,10 @@ export function LabPage() {
         </aside>
 
         {activeProject && (
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border border-[#262626] bg-[#080808] p-4">
-              <div>
-                <h2 className="font-display text-2xl font-bold text-white">
+              <div className="min-w-0 flex-1">
+                <h2 className="wrap-break-word font-display text-xl font-bold text-white sm:text-2xl">
                   {activeProject.title}
                 </h2>
                 <p className="mt-1 font-mono-tech text-xs text-[#A3A3A3]">
@@ -240,7 +240,7 @@ export function LabPage() {
                 <button
                   type="button"
                   onClick={() => setShowCode((v) => !v)}
-                  className="flex items-center gap-1.5 border border-[#404040] px-3 py-1.5 font-mono-tech text-xs text-white hover:bg-white hover:text-black"
+                  className="flex min-h-9 shrink-0 items-center gap-1.5 border border-[#404040] px-3 py-1.5 font-mono-tech text-xs text-white hover:bg-white hover:text-black"
                 >
                   {showCode ? <Eye className="h-3.5 w-3.5" /> : <Code2 className="h-3.5 w-3.5" />}
                   {showCode ? 'RUN SANDBOX' : 'VIEW SOURCE'}
@@ -249,7 +249,7 @@ export function LabPage() {
             </div>
 
             {showCode && activeProject.source_code ? (
-              <pre className="max-h-[460px] overflow-auto border border-[#262626] bg-black p-4 font-mono-tech text-xs leading-relaxed text-[#E5E5E5]">
+              <pre className="max-h-[460px] max-w-full overflow-auto border border-[#262626] bg-black p-4 font-mono-tech text-xs leading-relaxed text-[#E5E5E5]">
                 {activeProject.source_code}
               </pre>
             ) : (

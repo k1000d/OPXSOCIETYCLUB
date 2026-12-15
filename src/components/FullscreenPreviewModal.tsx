@@ -34,25 +34,27 @@ export function FullscreenPreviewModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col bg-black/95 p-4 font-mono-tech sm:p-8"
+      className="fixed inset-0 z-50 flex flex-col bg-black/95 p-3 font-mono-tech sm:p-8"
       role="dialog"
       aria-modal="true"
       aria-label={`Fullscreen preview: ${file.title}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#262626] pb-3">
-        <div>
-          <p className="font-display text-lg font-bold text-white">{file.title}</p>
-          <p className="text-xs text-[#8E8E8E]">
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-display text-base font-bold text-white sm:text-lg">
+            {file.title}
+          </p>
+          <p className="break-all text-xs text-[#8E8E8E]">
             {file.file_name} · {formatBytes(file.size_bytes)}
             {file.preview_size_bytes > 0 ? ` (+${formatBytes(file.preview_size_bytes)} preview)` : ''}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onRefreshUrl}
             title="Refresh temporary signed URL"
-            className="flex items-center gap-1.5 border border-[#333333] px-2.5 py-1.5 text-xs text-[#A3A3A3] hover:border-white hover:text-white"
+            className="flex min-h-8 items-center gap-1.5 border border-[#333333] px-2.5 py-1.5 text-xs text-[#A3A3A3] hover:border-white hover:text-white"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             REFRESH URL
@@ -60,7 +62,7 @@ export function FullscreenPreviewModal({
           <button
             type="button"
             onClick={() => onDownload(file)}
-            className="flex items-center gap-1.5 border border-[#404040] px-3 py-1.5 text-xs text-white hover:bg-white hover:text-black"
+            className="flex min-h-8 items-center gap-1.5 border border-[#404040] px-3 py-1.5 text-xs text-white hover:bg-white hover:text-black"
           >
             <Download className="h-3.5 w-3.5" />
             DOWNLOAD
@@ -69,7 +71,7 @@ export function FullscreenPreviewModal({
             type="button"
             onClick={onClose}
             aria-label="Close fullscreen preview"
-            className="border border-[#404040] p-1.5 text-white hover:bg-white hover:text-black"
+            className="flex min-h-8 items-center justify-center border border-[#404040] p-1.5 text-white hover:bg-white hover:text-black"
           >
             <X className="h-4 w-4" />
           </button>

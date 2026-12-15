@@ -52,50 +52,52 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
 
       {request && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 font-mono-tech"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 font-mono-tech sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirm-dialog-title"
           onClick={() => finish(false)}
         >
           <div
-            className="w-full max-w-md border border-white bg-black"
+            className="max-h-[90vh] w-full max-w-md overflow-y-auto border border-white bg-black"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[#262626] bg-[#0A0A0A] px-5 py-3">
+            <div className="flex items-center justify-between gap-2 border-b border-[#262626] bg-[#0A0A0A] px-4 py-3 sm:px-5">
               <span
                 id="confirm-dialog-title"
-                className="flex items-center gap-2 text-xs font-semibold text-white"
+                className="flex min-w-0 items-center gap-2 wrap-break-word text-xs font-semibold text-white"
               >
-                <AlertTriangle className="h-3.5 w-3.5 text-white" aria-hidden="true" />
-                {request.title || 'OPX_SYSTEM://CONFIRM_ACTION'}
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-white" aria-hidden="true" />
+                <span className="min-w-0 wrap-break-word">
+                  {request.title || 'OPX_SYSTEM://CONFIRM_ACTION'}
+                </span>
               </span>
               <button
                 type="button"
                 onClick={() => finish(false)}
                 aria-label="Cancel confirmation"
-                className="border border-[#333333] p-1 text-[#8E8E8E] hover:text-white"
+                className="shrink-0 border border-[#333333] p-1.5 text-[#8E8E8E] hover:text-white"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
 
-            <div className="p-5 text-xs leading-relaxed text-[#D4D4D4]">
+            <div className="wrap-break-word p-4 text-xs leading-relaxed text-[#D4D4D4] sm:p-5">
               {request.message}
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-[#262626] px-5 py-3 text-xs">
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#262626] px-4 py-3 text-xs sm:px-5">
               <button
                 type="button"
                 onClick={() => finish(false)}
-                className="border border-[#404040] bg-black px-4 py-1.5 text-[#D4D4D4] hover:border-white hover:text-white"
+                className="min-h-9 border border-[#404040] bg-black px-4 py-1.5 text-[#D4D4D4] hover:border-white hover:text-white"
               >
                 {request.cancelLabel || 'CANCEL'}
               </button>
               <button
                 type="button"
                 onClick={() => finish(true)}
-                className="bg-white px-4 py-1.5 font-semibold text-black hover:bg-[#D4D4D4]"
+                className="min-h-9 bg-white px-4 py-1.5 font-semibold text-black hover:bg-[#D4D4D4]"
               >
                 {request.confirmLabel || 'CONFIRM'}
               </button>

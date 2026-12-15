@@ -34,9 +34,9 @@ export function VirtualPetWidget() {
   return (
     <aside
       aria-label="NODE_001:// VIRTUAL PET"
-      className="w-full max-w-full border border-[#262626] bg-black/80 font-mono-tech sm:w-[316px]"
+      className="w-full max-w-[316px] border border-[#262626] bg-black/80 font-mono-tech"
     >
-      <div className="flex items-center justify-between border-b border-[#262626] px-3 py-2 text-[11px]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#262626] px-3 py-2 text-[11px]">
         <span className="font-semibold tracking-wider text-white">NODE_001:// VIRTUAL PET</span>
         <span className="text-[#737373]">[SANDBOXED]</span>
       </div>

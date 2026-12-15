@@ -139,7 +139,7 @@ export function ArchiveFileGridCard({
     <>
       <div
         ref={cardRef}
-        className="flex flex-col justify-between border border-[#262626] bg-[#080808] transition-colors hover:border-white"
+        className="flex min-w-0 flex-col justify-between border border-[#262626] bg-[#080808] transition-colors hover:border-white"
       >
         {hasPreview && (
           <div
@@ -265,11 +265,11 @@ export function ArchiveFileGridCard({
               </div>
             )}
 
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => onCopyShareLink(file)}
-                className="flex items-center gap-1 text-[#A3A3A3] underline decoration-[#404040] hover:text-white"
+                className="flex min-h-8 items-center gap-1 text-[#A3A3A3] underline decoration-[#404040] hover:text-white"
               >
                 <Copy className="h-3 w-3" />
                 copy link
@@ -281,7 +281,7 @@ export function ArchiveFileGridCard({
                     onClick={() => onDelete(file)}
                     aria-label={`Delete ${file.file_name}`}
                     title={`Delete ${file.file_name}`}
-                    className="p-1 text-[#737373] hover:text-white"
+                    className="min-h-8 p-1.5 text-[#737373] hover:text-white"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -289,7 +289,7 @@ export function ArchiveFileGridCard({
                 <button
                   type="button"
                   onClick={() => onDownload(file)}
-                  className="flex items-center gap-1 border border-[#404040] px-2.5 py-1 text-white hover:bg-white hover:text-black"
+                  className="flex min-h-8 items-center gap-1 border border-[#404040] px-2.5 py-1 text-white hover:bg-white hover:text-black"
                 >
                   <Download className="h-3 w-3" />
                   GET

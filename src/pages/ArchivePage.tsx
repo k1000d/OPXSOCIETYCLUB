@@ -94,19 +94,19 @@ export function ArchivePage({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#262626] pb-5">
-        <div>
+        <div className="min-w-0">
           <p className="font-mono-tech text-[11px] text-[#8E8E8E]">
             TD.BIO + OPX SOCIETY CLUB://ARCHIVE
           </p>
-          <h1 className="mt-1 font-display text-4xl font-bold text-white">Archive</h1>
+          <h1 className="mt-1 font-display text-3xl font-bold text-white sm:text-4xl">Archive</h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 font-mono-tech text-xs">
-          <div className="flex border border-[#333333] bg-black p-0.5">
+        <div className="flex w-full flex-wrap items-center gap-2 font-mono-tech text-xs sm:w-auto sm:gap-3">
+          <div className="flex flex-wrap border border-[#333333] bg-black p-0.5">
             <button
               type="button"
               onClick={() => setTab('explorer')}
-              className={`px-3 py-1.5 transition-colors ${
+              className={`min-h-8 px-2.5 py-1.5 transition-colors sm:px-3 ${
                 tab === 'explorer' ? 'bg-white text-black font-semibold' : 'text-[#8E8E8E] hover:text-white'
               }`}
             >
@@ -115,7 +115,7 @@ export function ArchivePage({
             <button
               type="button"
               onClick={() => setTab('touchdesigner')}
-              className={`px-3 py-1.5 transition-colors ${
+              className={`min-h-8 px-2.5 py-1.5 transition-colors sm:px-3 ${
                 tab === 'touchdesigner'
                   ? 'bg-white text-black font-semibold'
                   : 'text-[#8E8E8E] hover:text-white'
@@ -142,7 +142,7 @@ export function ArchivePage({
                 onOpenAccess();
               }
             }}
-            className="flex items-center gap-2 bg-white px-4 py-2 font-semibold text-black hover:bg-[#D4D4D4]"
+            className="flex min-h-9 items-center gap-2 bg-white px-4 py-2 font-semibold text-black hover:bg-[#D4D4D4]"
           >
             <Upload className="h-3.5 w-3.5" />
             UPLOAD FILES

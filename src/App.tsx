@@ -82,7 +82,7 @@ function PlatformShell() {
         onOpenAccessModal={() => setAccessModalOpen(true)}
       />
 
-      <main className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="relative z-10 mx-auto w-full min-w-0 max-w-[1440px] flex-1 px-3 py-6 sm:px-6 sm:py-10">
         {route.section === 'home' && (
           <HomePage
             artworkMode={artworkMode}

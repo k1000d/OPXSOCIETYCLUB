@@ -162,7 +162,7 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
 
   if (!configured) {
     return (
-      <div className="border border-amber-500/40 bg-amber-500/10 p-8 text-center font-mono-tech text-xs text-amber-200">
+      <div className="border border-amber-500/40 bg-amber-500/10 p-5 sm:p-8 text-center font-mono-tech text-xs text-amber-200 wrap-break-word">
         <p className="text-sm font-semibold">SYSTEM_STATUS: CONFIGURATION_REQUIRED</p>
         <p className="mx-auto mt-2 max-w-lg text-amber-200/80">
           The Administration Panel mutates persistent Supabase database tables, storage buckets,
@@ -175,9 +175,9 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
 
   if (session.role !== 'admin' || !token) {
     return (
-      <div className="border border-[#262626] bg-[#050505] p-10 text-center font-mono-tech">
+      <div className="border border-[#262626] bg-[#050505] p-6 sm:p-10 text-center font-mono-tech">
         <Lock className="mx-auto h-7 w-7 text-white" />
-        <h1 className="mt-4 font-display text-3xl font-bold text-white">
+        <h1 className="mt-4 font-display text-2xl sm:text-3xl font-bold text-white wrap-break-word">
           Administrator Authentication Required
         </h1>
         <p className="mx-auto mt-2 max-w-md text-xs text-[#8E8E8E]">
@@ -186,7 +186,7 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
         <button
           type="button"
           onClick={onOpenAccess}
-          className="mt-5 bg-white px-5 py-2.5 text-xs font-semibold text-black hover:bg-[#D4D4D4]"
+          className="mt-5 min-h-9 bg-white px-5 py-2.5 text-xs font-semibold text-black hover:bg-[#D4D4D4]"
         >
           AUTHENTICATE ADMINISTRATOR
         </button>
@@ -656,18 +656,18 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
   };
 
   return (
-    <div className="space-y-6 font-mono-tech">
+    <div className="min-w-0 space-y-6 font-mono-tech">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#262626] pb-4">
-        <div>
+        <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-[11px] text-[#8E8E8E]">
-            <ShieldCheck className="h-3.5 w-3.5 text-white" />
-            OPX_ADMIN://ROOT_CONSOLE
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-white" />
+            <span className="truncate">OPX_ADMIN://ROOT_CONSOLE</span>
           </p>
-          <h1 className="mt-1 font-display text-4xl font-bold text-white">Administration</h1>
+          <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold text-white">Administration</h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex flex-wrap gap-1 border border-[#262626] bg-black p-1 text-xs">
+        <div className="flex w-full lg:w-auto flex-wrap items-center gap-2">
+          <div className="grid w-full sm:w-auto grid-cols-2 sm:flex sm:flex-wrap gap-1 border border-[#262626] bg-black p-1 text-[11px] sm:text-xs">
             {(
               [
                 { id: 'files', label: 'FILES & DIRS', icon: FolderPlus },
@@ -684,14 +684,14 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                   key={item.id}
                   type="button"
                   onClick={() => setTab(item.id)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 transition-colors whitespace-nowrap shrink-0 ${
+                  className={`flex min-h-9 items-center justify-center sm:justify-start gap-1.5 px-2.5 sm:px-3 py-1.5 transition-colors sm:whitespace-nowrap ${
                     tab === item.id
                       ? 'bg-white text-black font-semibold'
                       : 'text-[#8E8E8E] hover:text-white'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
-                  {item.label}
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{item.label}</span>
                 </button>
               );
             })}
@@ -703,37 +703,37 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
               signOut();
               onNavigate('home');
             }}
-            className="flex items-center gap-1.5 border border-[#404040] bg-black px-3 py-2 text-xs text-white hover:bg-white hover:text-black"
+            className="flex min-h-9 items-center gap-1.5 border border-[#404040] bg-black px-3 py-2 text-xs text-white hover:bg-white hover:text-black"
           >
-            <LogOut className="h-3.5 w-3.5" />
+            <LogOut className="h-3.5 w-3.5 shrink-0" />
             LOG OUT
           </button>
         </div>
       </div>
 
       {statusMsg && (
-        <div className="border border-white bg-white px-4 py-2 text-xs font-semibold text-black">
+        <div className="border border-white bg-white px-4 py-2 text-xs font-semibold text-black wrap-break-word">
           &gt; {statusMsg}
         </div>
       )}
       {errMsg && (
-        <div className="border border-red-500/60 bg-red-500/10 px-4 py-2 text-xs text-red-400">
+        <div className="border border-red-500/60 bg-red-500/10 px-4 py-2 text-xs text-red-400 wrap-break-word">
           ERROR: {errMsg}
         </div>
       )}
 
       {tab === 'files' && (
-        <div className="space-y-6 text-xs">
+        <div className="min-w-0 space-y-6 text-xs">
           <div className="grid gap-6 lg:grid-cols-3">
             <form
               onSubmit={handleCreateFolder}
-              className="space-y-3 border border-[#262626] bg-[#050505] p-4"
+              className="min-w-0 space-y-3 border border-[#262626] bg-[#050505] p-4"
             >
               <h2 className="font-semibold text-white">CREATE FOLDER</h2>
               <select
                 value={newFolderParent}
                 onChange={(e) => setNewFolderParent(e.target.value)}
-                className="w-full border border-[#333333] bg-black px-2.5 py-2 text-white"
+                className="w-full max-w-full min-w-0 border border-[#333333] bg-black px-2.5 py-2 text-white"
               >
                 <option value="">Root Level</option>
                 {folders.map((f) => (
@@ -767,20 +767,20 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                   className="w-full border border-[#333333] bg-black px-2.5 py-2 text-white"
                 />
               )}
-              <button type="submit" className="w-full bg-white py-2 font-semibold text-black">
+              <button type="submit" className="min-h-9 w-full bg-white py-2 font-semibold text-black">
                 CREATE
               </button>
             </form>
 
             <form
               onSubmit={handleRenameFolder}
-              className="space-y-3 border border-[#262626] bg-[#050505] p-4"
+              className="min-w-0 space-y-3 border border-[#262626] bg-[#050505] p-4"
             >
               <h2 className="font-semibold text-white">RENAME FOLDER</h2>
               <select
                 value={renameTargetId}
                 onChange={(e) => setRenameTargetId(e.target.value)}
-                className="w-full border border-[#333333] bg-black px-2.5 py-2 text-white"
+                className="w-full max-w-full min-w-0 border border-[#333333] bg-black px-2.5 py-2 text-white"
                 required
               >
                 <option value="">Select folder...</option>
@@ -795,12 +795,12 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                 value={renameValue}
                 onChange={(e) => setRenameValue(e.target.value)}
                 placeholder="NEW_NAME"
-                className="w-full border border-[#333333] bg-black px-2.5 py-2 text-white"
+                className="w-full min-w-0 border border-[#333333] bg-black px-2.5 py-2 text-white"
                 required
               />
               <button
                 type="submit"
-                className="w-full border border-[#404040] py-2 text-white hover:bg-white hover:text-black"
+                className="min-h-9 w-full border border-[#404040] py-2 text-white hover:bg-white hover:text-black"
               >
                 RENAME
               </button>
@@ -808,13 +808,13 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
 
             <form
               onSubmit={handleMoveFile}
-              className="space-y-3 border border-[#262626] bg-[#050505] p-4"
+              className="min-w-0 space-y-3 border border-[#262626] bg-[#050505] p-4"
             >
               <h2 className="font-semibold text-white">MOVE FILE</h2>
               <select
                 value={moveFileId}
                 onChange={(e) => setMoveFileId(e.target.value)}
-                className="w-full border border-[#333333] bg-black px-2.5 py-2 text-white"
+                className="w-full max-w-full min-w-0 border border-[#333333] bg-black px-2.5 py-2 text-white"
                 required
               >
                 <option value="">Select file...</option>
@@ -827,7 +827,7 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
               <select
                 value={moveTargetFolderId}
                 onChange={(e) => setMoveTargetFolderId(e.target.value)}
-                className="w-full border border-[#333333] bg-black px-2.5 py-2 text-white"
+                className="w-full max-w-full min-w-0 border border-[#333333] bg-black px-2.5 py-2 text-white"
                 required
               >
                 <option value="">Destination folder...</option>
@@ -839,16 +839,101 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
               </select>
               <button
                 type="submit"
-                className="w-full border border-[#404040] py-2 text-white hover:bg-white hover:text-black"
+                className="min-h-9 w-full border border-[#404040] py-2 text-white hover:bg-white hover:text-black"
               >
                 MOVE
               </button>
             </form>
           </div>
 
-          <div className="border border-[#262626] bg-[#050505] p-4">
+          <div className="min-w-0 border border-[#262626] bg-[#050505] p-4">
             <h2 className="mb-3 font-semibold text-white">DIRECTORY VISIBILITY, CODES &amp; CLEANUP</h2>
-            <div className="max-h-80 overflow-y-auto border border-[#1F1F1F]">
+            <div className="md:hidden max-h-96 space-y-2 overflow-y-auto">
+              {folders.map((f) => {
+                const hasCode = Boolean(f.has_access_code) || protectedFolderIds.includes(f.id);
+                const isEditingCode = editingFolderCodeId === f.id;
+                return (
+                  <div key={f.id} className="space-y-2 border border-[#1F1F1F] bg-black p-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="min-w-0 flex-1 break-all font-semibold text-white">{f.path}</p>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteFolder(f.id, f.name)}
+                        className="inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center border border-[#262626] text-[#8E8E8E] hover:text-white"
+                        aria-label={`Delete folder ${f.name}`}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleFolderVisibility(f.id, !f.is_public)}
+                        className={`min-h-8 border px-2.5 py-1 text-[11px] ${
+                          f.is_public
+                            ? 'border-[#404040] text-white'
+                            : 'border-amber-500/50 text-amber-300'
+                        }`}
+                      >
+                        {f.is_public ? 'PUBLIC' : 'RESTRICTED'}
+                      </button>
+                      {!isEditingCode && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingFolderCodeId(f.id);
+                            setFolderCodeInput('');
+                          }}
+                          className="min-h-8 border border-[#333333] px-2.5 py-1 text-[11px] text-[#D4D4D4] hover:border-white hover:text-white"
+                        >
+                          {hasCode ? '[CODE SET · EDIT]' : '[SET CODE]'}
+                        </button>
+                      )}
+                    </div>
+                    {isEditingCode && (
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                        <input
+                          type="password"
+                          value={folderCodeInput}
+                          onChange={(e) => setFolderCodeInput(e.target.value)}
+                          placeholder="New code"
+                          className="w-full sm:w-36 border border-[#404040] bg-[#050505] px-2.5 py-1.5 text-[11px] text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleSaveFolderAccessCode(f.id, false)}
+                          disabled={!folderCodeInput.trim()}
+                          className="min-h-8 bg-white px-2.5 py-1 text-[11px] font-semibold text-black disabled:opacity-40"
+                        >
+                          SAVE
+                        </button>
+                        {hasCode && (
+                          <button
+                            type="button"
+                            onClick={() => handleSaveFolderAccessCode(f.id, true)}
+                            className="min-h-8 border border-[#404040] px-2.5 py-1 text-[11px] text-[#A3A3A3] hover:text-white"
+                          >
+                            CLEAR
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingFolderCodeId(null);
+                            setFolderCodeInput('');
+                          }}
+                          className="min-h-8 px-2 text-[11px] text-[#737373] hover:text-white"
+                        >
+                          cancel
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="hidden md:block max-h-80 overflow-x-auto overflow-y-auto border border-[#1F1F1F]">
               <table className="w-full text-left">
                 <thead className="border-b border-[#262626] bg-black text-[#8E8E8E]">
                   <tr>
@@ -950,14 +1035,16 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
           {editingFile && (
             <form
               onSubmit={handleSaveFileEdit}
-              className="space-y-3 border border-white bg-[#080808] p-4"
+              className="min-w-0 space-y-3 border border-white bg-[#080808] p-4"
             >
-              <div className="flex items-center justify-between">
-                <h3 className="font-semibold text-white">EDIT FILE: {editingFile.file_name}</h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="min-w-0 break-all font-semibold text-white">
+                  EDIT FILE: {editingFile.file_name}
+                </h3>
                 <button
                   type="button"
                   onClick={() => setEditingFile(null)}
-                  className="text-[#8E8E8E] hover:text-white"
+                  className="shrink-0 text-[#8E8E8E] hover:text-white"
                 >
                   [CLOSE]
                 </button>
@@ -968,7 +1055,7 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                   value={editFileTitle}
                   onChange={(e) => setEditFileTitle(e.target.value)}
                   placeholder="File title"
-                  className="border border-[#333333] bg-black px-3 py-2 text-white"
+                  className="w-full min-w-0 border border-[#333333] bg-black px-3 py-2 text-white"
                   required
                 />
                 <label className="flex items-center gap-2 text-[#D4D4D4]">
@@ -987,15 +1074,99 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                 placeholder="Description"
                 className="w-full border border-[#333333] bg-black p-2.5 text-white"
               />
-              <button type="submit" className="bg-white px-4 py-1.5 font-semibold text-black">
+              <button type="submit" className="min-h-9 bg-white px-4 py-1.5 font-semibold text-black">
                 SAVE FILE CHANGES
               </button>
             </form>
           )}
 
-          <div className="border border-[#262626] bg-[#050505] p-4">
+          <div className="min-w-0 border border-[#262626] bg-[#050505] p-4">
             <h2 className="mb-3 font-semibold text-white">ALL STORED FILES ({files.length})</h2>
-            <div className="max-h-72 overflow-y-auto border border-[#1F1F1F]">
+            <div className="md:hidden max-h-96 space-y-2 overflow-y-auto">
+              {files.map((fl) => (
+                <div key={fl.id} className="space-y-2 border border-[#1F1F1F] bg-black p-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-white wrap-break-word">{fl.title || fl.file_name}</p>
+                    <p className="mt-0.5 break-all text-[10px] text-[#737373]">
+                      {fl.file_name}
+                      {fl.preview_storage_path
+                        ? ` · preview attached (${formatBytes(fl.preview_size_bytes)})`
+                        : ''}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#8E8E8E]">
+                    <span>
+                      {formatBytes(fl.size_bytes + (fl.preview_size_bytes || 0))} · {fl.download_count} gets
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleFileVisibility(fl)}
+                      className={`min-h-8 border px-2 py-0.5 text-[11px] ${
+                        fl.is_public
+                          ? 'border-[#404040] text-white'
+                          : 'border-amber-500/50 text-amber-300'
+                      }`}
+                    >
+                      {fl.is_public ? 'PUBLIC' : 'RESTRICTED'}
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 border-t border-[#141414] pt-2">
+                    <label
+                      title={fl.preview_storage_path ? 'Replace preview media' : 'Attach preview media'}
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1 border border-[#262626] px-2 text-[10px] text-[#8E8E8E] hover:text-white"
+                    >
+                      <ImagePlus className="h-3.5 w-3.5" />
+                      <span>PREVIEW</span>
+                      <input
+                        type="file"
+                        accept="video/mp4,video/webm,image/gif,image/png,image/jpeg,image/webp"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          e.target.value = '';
+                          if (f) handleUploadPreview(fl, f);
+                        }}
+                      />
+                    </label>
+                    {fl.preview_storage_path && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemovePreview(fl)}
+                        title="Remove preview media"
+                        aria-label={`Remove preview for ${fl.file_name}`}
+                        className="inline-flex min-h-8 items-center gap-1 border border-[#262626] px-2 text-[10px] text-[#8E8E8E] hover:text-white"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                        <span>CLR PRV</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingFile(fl);
+                        setEditFileTitle(fl.title);
+                        setEditFileDesc(fl.description);
+                        setEditFilePublic(fl.is_public);
+                      }}
+                      className="inline-flex min-h-8 min-w-8 items-center justify-center border border-[#262626] px-2 text-[#8E8E8E] hover:text-white"
+                      aria-label={`Edit ${fl.file_name}`}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteFile(fl.id, fl.file_name)}
+                      className="inline-flex min-h-8 min-w-8 items-center justify-center border border-[#262626] px-2 text-[#8E8E8E] hover:text-white"
+                      aria-label={`Delete ${fl.file_name}`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden md:block max-h-72 overflow-x-auto overflow-y-auto border border-[#1F1F1F]">
               <table className="w-full text-left">
                 <thead className="border-b border-[#262626] bg-black text-[#8E8E8E]">
                   <tr>
@@ -1097,10 +1268,10 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
       )}
 
       {tab === 'workshops' && (
-        <div className="grid gap-6 lg:grid-cols-2 text-xs">
+        <div className="grid min-w-0 gap-6 lg:grid-cols-2 text-xs">
           <form
             onSubmit={handleCreateWorkshop}
-            className="space-y-4 border border-[#262626] bg-[#050505] p-5"
+            className="min-w-0 space-y-4 border border-[#262626] bg-[#050505] p-4 sm:p-5"
           >
             <h2 className="font-semibold text-white">CREATE WORKSHOP</h2>
             <input
@@ -1108,7 +1279,7 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
               value={wsTitle}
               onChange={(e) => setWsTitle(e.target.value)}
               placeholder="Workshop Title"
-              className="w-full border border-[#333333] bg-black px-3 py-2 text-white"
+              className="w-full min-w-0 border border-[#333333] bg-black px-3 py-2 text-white"
               required
             />
             <div className="grid gap-3 sm:grid-cols-2">
@@ -1117,14 +1288,14 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                 value={wsDate}
                 onChange={(e) => setWsDate(e.target.value)}
                 placeholder="Date (e.g. 2026-12)"
-                className="border border-[#333333] bg-black px-3 py-2 text-white"
+                className="w-full min-w-0 border border-[#333333] bg-black px-3 py-2 text-white"
               />
               <input
                 type="url"
                 value={wsCover}
                 onChange={(e) => setWsCover(e.target.value)}
                 placeholder="Optional cover image URL"
-                className="border border-[#333333] bg-black px-3 py-2 text-white"
+                className="w-full min-w-0 border border-[#333333] bg-black px-3 py-2 text-white"
               />
             </div>
             <textarea
@@ -1159,34 +1330,34 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                 value={wsCode}
                 onChange={(e) => setWsCode(e.target.value)}
                 placeholder="Optional workshop access code"
-                className="w-full border border-[#333333] bg-black px-3 py-2 text-white"
+                className="w-full min-w-0 border border-[#333333] bg-black px-3 py-2 text-white"
               />
             )}
-            <button type="submit" className="bg-white px-4 py-2 font-semibold text-black">
+            <button type="submit" className="min-h-9 bg-white px-4 py-2 font-semibold text-black">
               CREATE WORKSHOP
             </button>
           </form>
 
-          <div className="space-y-4 border border-[#262626] bg-[#050505] p-5">
+          <div className="min-w-0 space-y-4 border border-[#262626] bg-[#050505] p-4 sm:p-5">
             <h2 className="font-semibold text-white">EXISTING WORKSHOPS ({workshops.length})</h2>
             <ul className="divide-y divide-[#1F1F1F]">
               {workshops.map((w) => {
                 const hasCode = Boolean(w.has_access_code) || protectedWorkshopIds.includes(w.id);
                 return (
                   <li key={w.id} className="space-y-2 py-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="font-semibold text-white">{w.title}</p>
-                        <p className="mt-0.5 text-[#737373]">
+                    <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-white wrap-break-word">{w.title}</p>
+                        <p className="mt-0.5 text-[#737373] wrap-break-word">
                           {w.workshop_date} · {w.is_public ? 'PUBLISHED (PUBLIC)' : 'RESTRICTED'}
                           {hasCode ? ' · [CODE SET]' : ''}
                         </p>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
                         <button
                           type="button"
                           onClick={() => handleToggleWorkshopPublish(w)}
-                          className={`border px-2 py-1 text-[11px] ${
+                          className={`min-h-8 border px-2 py-1 text-[11px] ${
                             w.is_public
                               ? 'border-[#404040] text-white hover:bg-white hover:text-black'
                               : 'border-amber-500/60 text-amber-300 hover:bg-amber-400/10'
@@ -1205,7 +1376,7 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                             setEditWsPublic(w.is_public);
                             setEditWsCode('');
                           }}
-                          className="p-1 text-[#8E8E8E] hover:text-white"
+                          className="inline-flex min-h-8 min-w-8 items-center justify-center p-1 text-[#8E8E8E] hover:text-white"
                           aria-label={`Edit workshop ${w.title}`}
                         >
                           <Pencil className="h-3.5 w-3.5" />
@@ -1213,7 +1384,7 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                         <button
                           type="button"
                           onClick={() => handleDeleteWorkshop(w.id, w.title)}
-                          className="p-1 text-[#8E8E8E] hover:text-white"
+                          className="inline-flex min-h-8 min-w-8 items-center justify-center p-1 text-[#8E8E8E] hover:text-white"
                           aria-label={`Delete workshop ${w.title}`}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -1228,9 +1399,9 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
             {editingWs && (
               <form
                 onSubmit={handleSaveWorkshopEdit}
-                className="space-y-3 border border-white bg-black p-4"
+                className="min-w-0 space-y-3 border border-white bg-black p-4"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-semibold text-white">EDIT WORKSHOP</p>
                   <button
                     type="button"
@@ -1244,7 +1415,7 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                   type="text"
                   value={editWsTitle}
                   onChange={(e) => setEditWsTitle(e.target.value)}
-                  className="w-full border border-[#333333] bg-black px-3 py-2 text-white"
+                  className="w-full min-w-0 border border-[#333333] bg-black px-3 py-2 text-white"
                   required
                 />
                 <div className="grid gap-2 sm:grid-cols-2">
@@ -1253,14 +1424,14 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                     value={editWsDate}
                     onChange={(e) => setEditWsDate(e.target.value)}
                     placeholder="YYYY-MM"
-                    className="border border-[#333333] bg-black px-3 py-2 text-white"
+                    className="w-full min-w-0 border border-[#333333] bg-black px-3 py-2 text-white"
                   />
                   <input
                     type="url"
                     value={editWsCover}
                     onChange={(e) => setEditWsCover(e.target.value)}
                     placeholder="Optional cover URL"
-                    className="border border-[#333333] bg-black px-3 py-2 text-white"
+                    className="w-full min-w-0 border border-[#333333] bg-black px-3 py-2 text-white"
                   />
                 </div>
                 <textarea
@@ -1282,17 +1453,17 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                   value={editWsCode}
                   onChange={(e) => setEditWsCode(e.target.value)}
                   placeholder="Set or rotate workshop access code (optional)"
-                  className="w-full border border-[#333333] bg-black px-3 py-2 text-white"
+                  className="w-full min-w-0 border border-[#333333] bg-black px-3 py-2 text-white"
                 />
                 <div className="flex flex-wrap items-center gap-2">
-                  <button type="submit" className="bg-white px-4 py-1.5 font-semibold text-black">
+                  <button type="submit" className="min-h-9 bg-white px-4 py-1.5 font-semibold text-black">
                     SAVE WORKSHOP
                   </button>
                   {protectedWorkshopIds.includes(editingWs.id) && (
                     <button
                       type="button"
                       onClick={() => handleClearWorkshopCode(editingWs.id)}
-                      className="border border-[#404040] px-3 py-1.5 text-[#A3A3A3] hover:text-white"
+                      className="min-h-9 border border-[#404040] px-3 py-1.5 text-[#A3A3A3] hover:text-white"
                     >
                       REMOVE ACCESS CODE
                     </button>
@@ -1307,25 +1478,25 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
       {tab === 'content' && (
         <form
           onSubmit={handleSaveContent}
-          className="space-y-4 border border-[#262626] bg-[#050505] p-6 text-xs"
+          className="min-w-0 space-y-4 border border-[#262626] bg-[#050505] p-4 sm:p-6 text-xs"
         >
           <div className="grid gap-4 sm:grid-cols-2">
-            <div>
+            <div className="min-w-0">
               <label className="block text-[#8E8E8E]">COLLECTIVE NAME</label>
               <input
                 type="text"
                 value={collectiveName}
                 onChange={(e) => setCollectiveName(e.target.value)}
-                className="mt-1.5 w-full border border-[#333333] bg-black px-3 py-2 text-sm text-white"
+                className="mt-1.5 w-full min-w-0 border border-[#333333] bg-black px-3 py-2 text-sm text-white"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block text-[#8E8E8E]">TAGLINE</label>
               <input
                 type="text"
                 value={tagline}
                 onChange={(e) => setTagline(e.target.value)}
-                className="mt-1.5 w-full border border-[#333333] bg-black px-3 py-2 text-white"
+                className="mt-1.5 w-full min-w-0 border border-[#333333] bg-black px-3 py-2 text-white"
               />
             </div>
           </div>
@@ -1351,7 +1522,7 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div>
+            <div className="min-w-0">
               <label className="block text-[#8E8E8E]">ASCII LOGO MARK</label>
               <textarea
                 rows={3}
@@ -1360,17 +1531,17 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                 className="mt-1.5 w-full border border-[#333333] bg-black p-3 text-white"
               />
             </div>
-            <div className="space-y-3">
+            <div className="min-w-0 space-y-3">
               <div>
                 <label className="block text-[#8E8E8E]">MONOCHROME / ACCENT TONE</label>
-                <div className="mt-1.5 flex items-center gap-2">
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
                   {ACCENT_PRESETS.map((hex) => (
                     <button
                       key={hex}
                       type="button"
                       onClick={() => setAccentColor(hex)}
                       aria-label={`Select accent color ${hex}`}
-                      className={`h-7 w-7 border ${
+                      className={`h-8 w-8 border ${
                         accentColor === hex ? 'border-white scale-110' : 'border-[#333333]'
                       }`}
                       style={{ backgroundColor: hex }}
@@ -1380,7 +1551,7 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                     type="text"
                     value={accentColor}
                     onChange={(e) => setAccentColor(e.target.value)}
-                    className="w-28 border border-[#333333] bg-black px-2.5 py-1 text-white"
+                    className="w-28 border border-[#333333] bg-black px-2.5 py-1.5 text-white"
                   />
                 </div>
               </div>
@@ -1391,7 +1562,7 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                   type="email"
                   value={contactEmail}
                   onChange={(e) => setContactEmail(e.target.value)}
-                  className="mt-1.5 w-full border border-[#333333] bg-black px-3 py-2 text-white"
+                  className="mt-1.5 w-full min-w-0 border border-[#333333] bg-black px-3 py-2 text-white"
                 />
               </div>
             </div>
@@ -1403,13 +1574,13 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
               type="text"
               value={footerText}
               onChange={(e) => setFooterText(e.target.value)}
-              className="mt-1.5 w-full border border-[#333333] bg-black px-3 py-2 text-white"
+              className="mt-1.5 w-full min-w-0 border border-[#333333] bg-black px-3 py-2 text-white"
             />
           </div>
 
           <button
             type="submit"
-            className="flex items-center gap-2 bg-white px-5 py-2.5 font-semibold text-black"
+            className="flex min-h-9 items-center gap-2 bg-white px-5 py-2.5 font-semibold text-black"
           >
             <Save className="h-3.5 w-3.5" />
             SAVE SETTINGS
@@ -1418,16 +1589,16 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
       )}
 
       {tab === 'storage' && (
-        <div className="space-y-6 text-xs">
+        <div className="min-w-0 space-y-6 text-xs">
           <StorageMonitor />
 
           <form
             onSubmit={handleSaveStorage}
-            className="space-y-4 border border-[#262626] bg-[#050505] p-6"
+            className="min-w-0 space-y-4 border border-[#262626] bg-[#050505] p-4 sm:p-6"
           >
             <h2 className="font-semibold text-white">UPLOAD LIMITS &amp; QUOTA</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div>
+              <div className="min-w-0">
                 <label className="block text-[#8E8E8E]">MAX FILE SIZE (MB)</label>
                 <input
                   type="number"
@@ -1435,10 +1606,10 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                   max={50}
                   value={maxFileMb}
                   onChange={(e) => setMaxFileMb(Number(e.target.value))}
-                  className="mt-1.5 w-full border border-[#333333] bg-black px-3 py-2 text-sm text-white"
+                  className="mt-1.5 w-full min-w-0 border border-[#333333] bg-black px-3 py-2 text-sm text-white"
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <label className="block text-[#8E8E8E]">
                   TOTAL STORAGE QUOTA (MB — 1024 MB = 1 GB)
                 </label>
@@ -1447,7 +1618,7 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                   min={100}
                   value={quotaMb}
                   onChange={(e) => setQuotaMb(Number(e.target.value))}
-                  className="mt-1.5 w-full border border-[#333333] bg-black px-3 py-2 text-sm text-white"
+                  className="mt-1.5 w-full min-w-0 border border-[#333333] bg-black px-3 py-2 text-sm text-white"
                 />
               </div>
             </div>
@@ -1464,7 +1635,7 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
             </div>
             <button
               type="submit"
-              className="flex items-center gap-2 bg-white px-5 py-2.5 font-semibold text-black"
+              className="flex min-h-9 items-center gap-2 bg-white px-5 py-2.5 font-semibold text-black"
             >
               <Save className="h-3.5 w-3.5" />
               SAVE LIMITS
@@ -1474,11 +1645,11 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
       )}
 
       {tab === 'access' && (
-        <div className="space-y-6 text-xs">
-          <div className="grid gap-6 lg:grid-cols-2">
+        <div className="min-w-0 space-y-6 text-xs">
+          <div className="grid min-w-0 gap-6 lg:grid-cols-2">
             <form
               onSubmit={handleSaveCodes}
-              className="space-y-4 border border-[#262626] bg-[#050505] p-6"
+              className="min-w-0 space-y-4 border border-[#262626] bg-[#050505] p-4 sm:p-6"
             >
               <h2 className="font-semibold text-white">ADMINISTRATOR &amp; CONTRIBUTOR CREDENTIALS</h2>
               <p className="text-[#8E8E8E]">
@@ -1493,7 +1664,7 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                   value={newContributorCode}
                   onChange={(e) => setNewContributorCode(e.target.value)}
                   placeholder="Leave blank to keep current"
-                  className="mt-1.5 w-full border border-[#333333] bg-black px-3 py-2 text-white"
+                  className="mt-1.5 w-full min-w-0 border border-[#333333] bg-black px-3 py-2 text-white"
                 />
               </div>
               <div>
@@ -1503,12 +1674,12 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                   value={newAdminPassword}
                   onChange={(e) => setNewAdminPassword(e.target.value)}
                   placeholder="Changing password signs out active admin sessions"
-                  className="mt-1.5 w-full border border-[#333333] bg-black px-3 py-2 text-white"
+                  className="mt-1.5 w-full min-w-0 border border-[#333333] bg-black px-3 py-2 text-white"
                 />
               </div>
               <button
                 type="submit"
-                className="flex items-center gap-2 bg-white px-5 py-2.5 font-semibold text-black"
+                className="flex min-h-9 items-center gap-2 bg-white px-5 py-2.5 font-semibold text-black"
               >
                 <KeyRound className="h-3.5 w-3.5" />
                 UPDATE CREDENTIALS
@@ -1517,7 +1688,7 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
 
             <form
               onSubmit={handleSavePermissions}
-              className="space-y-4 border border-[#262626] bg-[#050505] p-6"
+              className="min-w-0 space-y-4 border border-[#262626] bg-[#050505] p-4 sm:p-6"
             >
               <h2 className="font-semibold text-white">SERVER-ENFORCED UPLOAD &amp; DOWNLOAD PERMISSIONS</h2>
               <p className="text-[#8E8E8E]">
@@ -1526,41 +1697,45 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
               </p>
               <div className="space-y-3 border-t border-[#1F1F1F] pt-3">
                 <label className="flex items-center justify-between gap-3 border border-[#1F1F1F] bg-black px-3 py-2.5 text-white">
-                  <span>MASTER UPLOADS ENABLED</span>
+                  <span className="min-w-0 wrap-break-word">MASTER UPLOADS ENABLED</span>
                   <input
                     type="checkbox"
                     checked={uploadsEnabled}
                     onChange={(e) => setUploadsEnabled(e.target.checked)}
+                    className="h-4 w-4 shrink-0"
                   />
                 </label>
                 <label className="flex items-center justify-between gap-3 border border-[#1F1F1F] bg-black px-3 py-2.5 text-white">
-                  <span>ALLOW CONTRIBUTOR UPLOADS</span>
+                  <span className="min-w-0 wrap-break-word">ALLOW CONTRIBUTOR UPLOADS</span>
                   <input
                     type="checkbox"
                     checked={contributorUploadsEnabled}
                     onChange={(e) => setContributorUploadsEnabled(e.target.checked)}
+                    className="h-4 w-4 shrink-0"
                   />
                 </label>
                 <label className="flex items-center justify-between gap-3 border border-[#1F1F1F] bg-black px-3 py-2.5 text-white">
-                  <span>ALLOW PUBLIC DOWNLOADS (PUBLIC FILES)</span>
+                  <span className="min-w-0 wrap-break-word">ALLOW PUBLIC DOWNLOADS (PUBLIC FILES)</span>
                   <input
                     type="checkbox"
                     checked={publicDownloadsEnabled}
                     onChange={(e) => setPublicDownloadsEnabled(e.target.checked)}
+                    className="h-4 w-4 shrink-0"
                   />
                 </label>
                 <label className="flex items-center justify-between gap-3 border border-[#1F1F1F] bg-black px-3 py-2.5 text-white">
-                  <span>ALLOW CONTRIBUTOR DOWNLOADS</span>
+                  <span className="min-w-0 wrap-break-word">ALLOW CONTRIBUTOR DOWNLOADS</span>
                   <input
                     type="checkbox"
                     checked={contributorDownloadsEnabled}
                     onChange={(e) => setContributorDownloadsEnabled(e.target.checked)}
+                    className="h-4 w-4 shrink-0"
                   />
                 </label>
               </div>
               <button
                 type="submit"
-                className="flex items-center gap-2 bg-white px-5 py-2.5 font-semibold text-black"
+                className="flex min-h-9 items-center gap-2 bg-white px-5 py-2.5 font-semibold text-black"
               >
                 <Save className="h-3.5 w-3.5" />
                 SAVE PERMISSIONS
@@ -1568,14 +1743,97 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
             </form>
           </div>
 
-          <div className="border border-[#262626] bg-[#050505] p-5">
+          <div className="min-w-0 border border-[#262626] bg-[#050505] p-4 sm:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold text-white">WORKSHOP VISIBILITY &amp; ACCESS CODES</h2>
               <span className="text-[11px] text-[#8E8E8E]">
                 PROTECTED WITH CODES: {protectedWorkshopIds.length}
               </span>
             </div>
-            <div className="overflow-x-auto border border-[#1F1F1F]">
+
+            <div className="md:hidden space-y-2">
+              {workshops.map((w) => {
+                const hasCode = Boolean(w.has_access_code) || protectedWorkshopIds.includes(w.id);
+                const isEditing = editingWsCodeId === w.id;
+                return (
+                  <div key={w.id} className="space-y-2 border border-[#1F1F1F] bg-black p-3">
+                    <div>
+                      <p className="font-semibold text-white wrap-break-word">{w.title}</p>
+                      <p className="mt-0.5 text-[10px] text-[#737373]">{w.workshop_date}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleWorkshopPublish(w)}
+                        className={`min-h-8 border px-2.5 py-1 text-[11px] ${
+                          w.is_public
+                            ? 'border-[#404040] text-white'
+                            : 'border-amber-500/60 text-amber-300'
+                        }`}
+                      >
+                        {w.is_public ? 'PUBLIC' : 'PRIVATE [PROTECTED]'}
+                      </button>
+                      {w.is_public && hasCode && (
+                        <span className="text-[10px] text-[#8E8E8E]">
+                          [SET PRIVATE TO ENFORCE CODE]
+                        </span>
+                      )}
+                    </div>
+                    {isEditing ? (
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                        <input
+                          type="password"
+                          value={wsCodeInput}
+                          onChange={(e) => setWsCodeInput(e.target.value)}
+                          placeholder="New code"
+                          className="w-full sm:w-36 border border-[#404040] bg-[#050505] px-2.5 py-1.5 text-[11px] text-white"
+                        />
+                        <button
+                          type="button"
+                          disabled={!wsCodeInput.trim()}
+                          onClick={() => handleSaveInlineWorkshopCode(w.id, false)}
+                          className="min-h-8 bg-white px-2.5 py-1 text-[11px] font-semibold text-black disabled:opacity-40"
+                        >
+                          SAVE
+                        </button>
+                        {hasCode && (
+                          <button
+                            type="button"
+                            onClick={() => handleSaveInlineWorkshopCode(w.id, true)}
+                            className="min-h-8 border border-[#404040] px-2.5 py-1 text-[11px] text-[#A3A3A3] hover:text-white"
+                          >
+                            REMOVE CODE
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingWsCodeId(null);
+                            setWsCodeInput('');
+                          }}
+                          className="min-h-8 px-2 text-[11px] text-[#737373] hover:text-white"
+                        >
+                          cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingWsCodeId(w.id);
+                          setWsCodeInput('');
+                        }}
+                        className="min-h-8 border border-[#333333] px-2.5 py-1 text-[11px] text-[#D4D4D4] hover:border-white hover:text-white"
+                      >
+                        {hasCode ? '[CODE SET · REPLACE/REMOVE]' : '[SET ACCESS CODE]'}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto border border-[#1F1F1F]">
               <table className="w-full text-left">
                 <thead className="border-b border-[#262626] bg-black text-[#8E8E8E]">
                   <tr>
@@ -1673,14 +1931,100 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
             </div>
           </div>
 
-          <div className="border border-[#262626] bg-[#050505] p-5">
+          <div className="min-w-0 border border-[#262626] bg-[#050505] p-4 sm:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold text-white">FOLDER VISIBILITY &amp; ACCESS CODES</h2>
-              <span className="text-[11px] text-[#8E8E8E]">
+              <span className="text-[11px] text-[#8E8E8E] wrap-break-word">
                 PROTECTED WITH CODES: {protectedFolderIds.length} (PRIVATE PARENTS PROTECT ALL DESCENDANTS)
               </span>
             </div>
-            <div className="max-h-96 overflow-y-auto border border-[#1F1F1F]">
+
+            <div className="md:hidden max-h-96 space-y-2 overflow-y-auto">
+              {folders.map((f) => {
+                const hasCode = Boolean(f.has_access_code) || protectedFolderIds.includes(f.id);
+                const isEditing = editingFolderCodeId === f.id;
+                const effectivelyPrivate = isFolderEffectivelyPrivate(f);
+                return (
+                  <div key={f.id} className="space-y-2 border border-[#1F1F1F] bg-black p-3">
+                    <p className="break-all font-semibold text-white">{f.path}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleFolderVisibility(f.id, !f.is_public)}
+                        className={`min-h-8 border px-2.5 py-1 text-[11px] ${
+                          f.is_public
+                            ? 'border-[#404040] text-white'
+                            : 'border-amber-500/60 text-amber-300'
+                        }`}
+                      >
+                        {f.is_public ? 'PUBLIC' : 'PRIVATE [PROTECTED]'}
+                      </button>
+                      {f.is_public && effectivelyPrivate && (
+                        <span className="border border-amber-500/40 px-2 py-0.5 text-[10px] text-amber-300">
+                          PROTECTED VIA PARENT
+                        </span>
+                      )}
+                      {f.is_public && !effectivelyPrivate && hasCode && (
+                        <span className="text-[10px] text-[#8E8E8E]">
+                          [SET PRIVATE TO ENFORCE CODE]
+                        </span>
+                      )}
+                    </div>
+                    {isEditing ? (
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                        <input
+                          type="password"
+                          value={folderCodeInput}
+                          onChange={(e) => setFolderCodeInput(e.target.value)}
+                          placeholder="New code"
+                          className="w-full sm:w-36 border border-[#404040] bg-[#050505] px-2.5 py-1.5 text-[11px] text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleSaveFolderAccessCode(f.id, false)}
+                          disabled={!folderCodeInput.trim()}
+                          className="min-h-8 bg-white px-2.5 py-1 text-[11px] font-semibold text-black disabled:opacity-40"
+                        >
+                          SAVE
+                        </button>
+                        {hasCode && (
+                          <button
+                            type="button"
+                            onClick={() => handleSaveFolderAccessCode(f.id, true)}
+                            className="min-h-8 border border-[#404040] px-2.5 py-1 text-[11px] text-[#A3A3A3] hover:text-white"
+                          >
+                            REMOVE CODE
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingFolderCodeId(null);
+                            setFolderCodeInput('');
+                          }}
+                          className="min-h-8 px-2 text-[11px] text-[#737373] hover:text-white"
+                        >
+                          cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingFolderCodeId(f.id);
+                          setFolderCodeInput('');
+                        }}
+                        className="min-h-8 border border-[#333333] px-2.5 py-1 text-[11px] text-[#D4D4D4] hover:border-white hover:text-white"
+                      >
+                        {hasCode ? '[CODE SET · REPLACE/REMOVE]' : '[SET ACCESS CODE]'}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="hidden md:block max-h-96 overflow-x-auto overflow-y-auto border border-[#1F1F1F]">
               <table className="w-full text-left">
                 <thead className="border-b border-[#262626] bg-black text-[#8E8E8E]">
                   <tr>

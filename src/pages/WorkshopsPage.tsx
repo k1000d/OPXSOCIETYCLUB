@@ -75,20 +75,20 @@ export function WorkshopsPage({
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#262626] pb-5">
-        <div>
+        <div className="min-w-0">
           <p className="font-mono-tech text-[11px] text-[#8E8E8E]">
             DIRECTORY-BASED PEDAGOGY // SHARED ASSETS
           </p>
-          <h1 className="mt-1 font-display text-4xl font-bold text-white">Workshops</h1>
+          <h1 className="mt-1 font-display text-3xl font-bold text-white sm:text-4xl">Workshops</h1>
         </div>
 
         {configured && (
-          <form onSubmit={handleUnlockWorkshop} className="flex flex-wrap items-center gap-2 font-mono-tech text-xs">
+          <form onSubmit={handleUnlockWorkshop} className="flex w-full min-w-0 flex-wrap items-center gap-2 font-mono-tech text-xs sm:w-auto">
             <select
               aria-label="Select restricted workshop to unlock"
               value={unlockTargetId}
               onChange={(e) => setUnlockTargetId(e.target.value)}
-              className="border border-[#333333] bg-black px-3 py-1.5 text-white"
+              className="min-h-9 w-full max-w-full min-w-0 border border-[#333333] bg-black px-3 py-1.5 text-white sm:w-auto"
             >
               <option value="">Unlock protected workshop...</option>
               {workshops.map((w) => (
@@ -104,12 +104,12 @@ export function WorkshopsPage({
                   value={workshopCode}
                   onChange={(e) => setWorkshopCode(e.target.value)}
                   placeholder="Access code"
-                  className="border border-[#333333] bg-black px-3 py-1.5 text-white"
+                  className="min-h-9 w-full border border-[#333333] bg-black px-3 py-1.5 text-white sm:w-auto"
                   required
                 />
                 <button
                   type="submit"
-                  className="bg-white px-3 py-1.5 font-semibold text-black"
+                  className="min-h-9 bg-white px-3 py-1.5 font-semibold text-black"
                 >
                   UNLOCK
                 </button>
@@ -144,14 +144,14 @@ export function WorkshopsPage({
               <button
                 type="button"
                 onClick={() => setSelectedId(ws.id)}
-                className="flex-1 text-left"
+                className="min-w-0 flex-1 text-left"
               >
                 <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#8E8E8E]">
                   <span>[{ws.workshop_date}]</span>
                   <span>{ws.is_public ? 'PUBLIC' : unlocked ? 'UNLOCKED' : 'RESTRICTED'}</span>
                   {isSelected && <span className="bg-white px-1.5 text-black font-semibold">ACTIVE</span>}
                 </div>
-                <h2 className="mt-1.5 font-display text-xl font-bold text-white underline decoration-[#404040] underline-offset-4">
+                <h2 className="mt-1.5 wrap-break-word font-display text-lg font-bold text-white underline decoration-[#404040] underline-offset-4 sm:text-xl">
                   {ws.title}
                 </h2>
                 <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-[#A3A3A3]">
@@ -159,18 +159,18 @@ export function WorkshopsPage({
                 </p>
               </button>
 
-              <div className="flex items-center gap-4 shrink-0">
+              <div className="flex flex-wrap items-center gap-3 shrink-0 sm:gap-4">
                 <button
                   type="button"
                   onClick={() => handleCopyUrl(ws)}
-                  className="text-[#D4D4D4] underline decoration-[#525252] hover:text-white"
+                  className="min-h-8 text-[#D4D4D4] underline decoration-[#525252] hover:text-white"
                 >
                   {copiedId === ws.id ? '[COPIED]' : '[SHARE URL]'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setQrModalWorkshop(ws)}
-                  className="flex items-center gap-1.5 border border-[#404040] px-3 py-1.5 text-white hover:bg-white hover:text-black"
+                  className="flex min-h-8 items-center gap-1.5 border border-[#404040] px-3 py-1.5 text-white hover:bg-white hover:text-black"
                 >
                   <QrCode className="h-3.5 w-3.5" />
                   QR
@@ -239,16 +239,16 @@ export function WorkshopsPage({
                   value={workshopCode}
                   onChange={(e) => setWorkshopCode(e.target.value)}
                   placeholder="Enter workshop code"
-                  className="border border-[#404040] bg-black px-3 py-1.5 text-white focus:border-white focus:outline-none"
+                  className="min-h-9 w-full border border-[#404040] bg-black px-3 py-1.5 text-white focus:border-white focus:outline-none sm:w-auto"
                   required
                 />
-                <button type="submit" className="bg-white px-4 py-1.5 font-semibold text-black">
+                <button type="submit" className="min-h-9 bg-white px-4 py-1.5 font-semibold text-black">
                   UNLOCK WORKSHOP
                 </button>
                 <button
                   type="button"
                   onClick={onOpenAccess}
-                  className="border border-[#404040] px-3 py-1.5 text-[#D4D4D4] hover:text-white"
+                  className="min-h-9 border border-[#404040] px-3 py-1.5 text-[#D4D4D4] hover:text-white"
                 >
                   CONTRIBUTOR / ADMIN LOGIN
                 </button>
@@ -267,29 +267,29 @@ export function WorkshopsPage({
 
       {qrModalWorkshop && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 font-mono-tech"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 font-mono-tech sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Workshop QR Code"
         >
-          <div className="w-full max-w-sm border border-white bg-black p-6 text-center">
+          <div className="max-h-[90vh] w-full max-w-sm overflow-y-auto border border-white bg-black p-4 text-center sm:p-6">
             <div className="flex items-center justify-between border-b border-[#262626] pb-3">
               <h3 className="text-xs font-semibold text-white">WORKSHOP_QR://</h3>
               <button
                 type="button"
                 onClick={() => setQrModalWorkshop(null)}
                 aria-label="Close QR dialog"
-                className="p-1 text-[#8E8E8E] hover:text-white"
+                className="p-1.5 text-[#8E8E8E] hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <p className="mt-4 text-xs text-white">{qrModalWorkshop.title}</p>
+            <p className="mt-4 wrap-break-word text-xs text-white">{qrModalWorkshop.title}</p>
             {qrDataUrl && (
               <img
                 src={qrDataUrl}
                 alt={`QR code for ${qrModalWorkshop.title}`}
-                className="mx-auto mt-4 border border-[#262626]"
+                className="mx-auto mt-4 h-auto max-w-full border border-[#262626]"
               />
             )}
             <p className="mt-3 break-all text-[10px] text-[#737373]">

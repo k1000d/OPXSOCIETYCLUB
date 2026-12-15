@@ -48,21 +48,21 @@ export function AccessModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 font-mono-tech"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 font-mono-tech sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="access-modal-title"
     >
-      <div className="w-full max-w-md border border-white bg-black p-6">
-        <div className="flex items-center justify-between border-b border-[#262626] pb-3">
-          <h2 id="access-modal-title" className="text-xs font-semibold text-white">
+      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto border border-white bg-black p-4 sm:p-6">
+        <div className="flex items-center justify-between gap-2 border-b border-[#262626] pb-3">
+          <h2 id="access-modal-title" className="min-w-0 truncate text-xs font-semibold text-white">
             OPX_SESSION://ACCESS_CONTROL
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close access dialog"
-            className="border border-[#333333] p-1 text-[#8E8E8E] hover:text-white"
+            className="shrink-0 border border-[#333333] p-1.5 text-[#8E8E8E] hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>

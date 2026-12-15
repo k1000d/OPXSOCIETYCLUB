@@ -126,13 +126,13 @@ export function NetArtPage() {
 
       {/* Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3 font-mono-tech text-xs">
-        <div className="flex flex-wrap gap-1 border border-[#262626] bg-black p-1">
+        <div className="flex w-full flex-wrap gap-1 border border-[#262626] bg-black p-1 sm:w-auto">
           {categories.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setCategoryFilter(cat)}
-              className={`px-3 py-1 transition-colors whitespace-nowrap shrink-0 ${
+              className={`min-h-8 px-3 py-1 transition-colors whitespace-nowrap shrink-0 ${
                 categoryFilter === cat
                   ? 'bg-white text-black font-semibold'
                   : 'text-[#8E8E8E] hover:text-white'
@@ -143,14 +143,14 @@ export function NetArtPage() {
           ))}
         </div>
 
-        <div className="relative">
+        <div className="relative w-full sm:w-auto">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#737373]" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="filter directory..."
-            className="w-60 border border-[#333333] bg-black py-1.5 pl-8 pr-3 text-xs text-white focus:border-white focus:outline-none"
+            className="min-h-9 w-full border border-[#333333] bg-black py-1.5 pl-8 pr-3 text-xs text-white focus:border-white focus:outline-none sm:w-60"
           />
         </div>
       </div>
@@ -243,8 +243,8 @@ export function NetArtPage() {
       )}
 
       {/* Raw Net-Art Index Rows + NODE_001 Virtual Pet */}
-      <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-start">
-        <div className="divide-y divide-[#262626] border border-[#262626] bg-[#050505] font-mono-tech text-xs">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-[1fr_auto] lg:items-start">
+        <div className="min-w-0 divide-y divide-[#262626] border border-[#262626] bg-[#050505] font-mono-tech text-xs">
           {filtered.length === 0 ? (
             <div className="p-6 text-[#737373]">&gt; 0 matching Net Art entries.</div>
           ) : (
@@ -254,12 +254,12 @@ export function NetArtPage() {
           return (
             <article
               key={item.id}
-              className="grid gap-4 p-5 hover:bg-[#0B0B0B] md:grid-cols-[80px_1fr_auto] md:items-start"
+              className="grid min-w-0 gap-4 p-4 hover:bg-[#0B0B0B] sm:p-5 md:grid-cols-[80px_1fr_auto] md:items-start"
             >
               <span className="text-[#525252]">[{String(idx + 1).padStart(2, '0')}]</span>
 
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#8E8E8E]">
+              <div className="min-w-0 space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#8E8E8E] sm:gap-3">
                   <span>{item.category}</span>
                   <span aria-hidden="true">/</span>
                   <span>{formatDateShort(item.created_at)}</span>
@@ -267,7 +267,7 @@ export function NetArtPage() {
                   <span className="text-[#D4D4D4]">{item.artist_name}</span>
                 </div>
 
-                <h2 className="font-display text-xl font-bold text-white">
+                <h2 className="wrap-break-word font-display text-xl font-bold text-white">
                   {safeUrl ? (
                     <a
                       href={safeUrl}
@@ -282,7 +282,7 @@ export function NetArtPage() {
                   )}
                 </h2>
 
-                <p className="max-w-2xl text-xs leading-relaxed text-[#A3A3A3]">
+                <p className="max-w-2xl wrap-break-word text-xs leading-relaxed text-[#A3A3A3]">
                   {item.description}
                 </p>
 
@@ -296,18 +296,18 @@ export function NetArtPage() {
                     alt={item.title}
                     loading="lazy"
                     referrerPolicy="no-referrer"
-                    className="mt-3 max-h-40 border border-[#262626] object-cover"
+                    className="mt-3 max-h-40 max-w-full border border-[#262626] object-cover"
                   />
                 )}
               </div>
 
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
                 {safeUrl && (
                   <a
                     href={safeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="border border-[#404040] px-3 py-1 text-white hover:bg-white hover:text-black"
+                    className="min-h-8 inline-flex items-center border border-[#404040] px-3 py-1 text-white hover:bg-white hover:text-black"
                   >
                     VISIT ↗
                   </a>
@@ -318,7 +318,7 @@ export function NetArtPage() {
                       type="button"
                       onClick={() => setEditing(item)}
                       aria-label={`Edit ${item.title}`}
-                      className="p-1 text-[#8E8E8E] hover:text-white"
+                      className="min-h-8 p-1.5 text-[#8E8E8E] hover:text-white"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -326,7 +326,7 @@ export function NetArtPage() {
                       type="button"
                       onClick={() => handleDelete(item.id)}
                       aria-label={`Delete ${item.title}`}
-                      className="p-1 text-[#8E8E8E] hover:text-white"
+                      className="min-h-8 p-1.5 text-[#8E8E8E] hover:text-white"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -339,7 +339,7 @@ export function NetArtPage() {
           )}
         </div>
 
-        <div className="flex justify-center lg:sticky lg:top-20 lg:justify-end">
+        <div className="flex min-w-0 justify-center lg:sticky lg:top-20 lg:justify-end">
           <VirtualPetWidget />
         </div>
       </div>

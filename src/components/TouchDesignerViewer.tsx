@@ -110,7 +110,7 @@ export function TouchDesignerViewer({
     <>
       <article
         ref={containerRef}
-        className="flex flex-col border border-[#262626] bg-[#080808] font-mono-tech transition-colors hover:border-white"
+        className="flex min-w-0 flex-col border border-[#262626] bg-[#080808] font-mono-tech transition-colors hover:border-white"
       >
         <div
           className="relative aspect-4/3 w-full overflow-hidden border-b border-[#262626] bg-black"
@@ -154,8 +154,8 @@ export function TouchDesignerViewer({
               className="h-full w-full cursor-pointer object-cover"
             />
           ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center">
-              <pre className="text-[11px] leading-tight text-[#737373]" aria-hidden="true">
+            <div className="flex h-full w-full flex-col items-center justify-center p-3 text-center sm:p-4">
+              <pre className="max-w-full overflow-x-auto text-[10px] leading-tight text-[#737373] sm:text-[11px]" aria-hidden="true">
 {`┌─────┐   ┌─────┐   ┌─────┐
 │ TOP ├───┤ SOP ├───┤ OUT │
 └─────┘   └─────┘   └─────┘`}
@@ -246,7 +246,7 @@ export function TouchDesignerViewer({
               </div>
             )}
 
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[11px] text-[#737373]">{file.download_count} GETs</span>
               <div className="flex items-center gap-2">
                 {isAdmin && onDelete && (
@@ -255,7 +255,7 @@ export function TouchDesignerViewer({
                     onClick={() => onDelete(file)}
                     aria-label={`Delete ${file.file_name}`}
                     title={`Delete ${file.file_name}`}
-                    className="p-1 text-[#737373] hover:text-white"
+                    className="min-h-8 p-1.5 text-[#737373] hover:text-white"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -263,7 +263,7 @@ export function TouchDesignerViewer({
                 <button
                   type="button"
                   onClick={() => onDownload(file)}
-                  className="flex shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#404040] bg-black px-3 py-1 text-xs text-white transition-colors hover:bg-white hover:text-black"
+                  className="flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#404040] bg-black px-3 py-1 text-xs text-white transition-colors hover:bg-white hover:text-black"
                 >
                   <Download className="h-3.5 w-3.5" />
                   DOWNLOAD {file.extension}

@@ -64,17 +64,17 @@ export function SystemDiagnosticsPanel() {
         </button>
       </div>
 
-      <div className="border border-[#333333] bg-[#050505] p-5 text-xs">
+      <div className="border border-[#333333] bg-[#050505] p-4 text-xs sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#262626] pb-3">
           <span className="font-semibold text-white">DIAGNOSTIC_REPORT://BACKEND</span>
           {isSupabaseConfigured ? (
             <span className="flex items-center gap-1.5 text-white">
-              <CheckCircle2 className="h-4 w-4" />
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
               BACKEND CONNECTED
             </span>
           ) : (
             <span className="flex items-center gap-1.5 text-amber-300">
-              <AlertTriangle className="h-4 w-4" />
+              <AlertTriangle className="h-4 w-4 shrink-0" />
               SYSTEM_STATUS: CONFIGURATION_REQUIRED
             </span>
           )}
@@ -84,9 +84,9 @@ export function SystemDiagnosticsPanel() {
           {checks.map((c) => (
             <li
               key={c.id}
-              className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between"
+              className="flex min-w-0 flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
             >
-              <div className="flex items-center gap-2.5">
+              <div className="flex min-w-0 items-center gap-2.5">
                 {c.status === 'ok' ? (
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-white" />
                 ) : c.status === 'missing' ? (
@@ -94,9 +94,11 @@ export function SystemDiagnosticsPanel() {
                 ) : (
                   <XCircle className="h-4 w-4 shrink-0 text-red-400" />
                 )}
-                <span className="font-semibold text-white">{c.label}</span>
+                <span className="wrap-break-word font-semibold text-white">{c.label}</span>
               </div>
-              <span className="text-[#A3A3A3] sm:text-right">{c.detail}</span>
+              <span className="min-w-0 wrap-break-word text-[#A3A3A3] sm:text-right">
+                {c.detail}
+              </span>
             </li>
           ))}
         </ul>
