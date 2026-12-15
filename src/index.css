@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --accent: #FFFFFF;
+    --bg-canvas: #000000;
+    --bg-surface: #080808;
+    --bg-elevated: #111111;
+    --border-hairline: #262626;
+    --border-strong: #4A4A4A;
+    --text-primary: #F5F5F5;
+    --text-muted: #8E8E8E;
+  }
+
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.01em;
+  }
+
+  .font-display {
+    font-family: "Bodoni Moda", Georgia, "Times New Roman", serif;
+  }
+
+  .font-mono-tech {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  a {
+    text-underline-offset: 4px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #000000;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2E2E2E;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #5A5A5A;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,26 @@
+project_id = "td-bio-opx-society-club"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[functions.auth-session]
+verify_jwt = false
+
+[functions.storage-sign-upload]
+verify_jwt = false
+
+[functions.storage-complete-upload]
+verify_jwt = false
+
+[functions.storage-sign-download]
+verify_jwt = false
+
+[functions.browse-protected]
+verify_jwt = false
+
+[functions.admin-manage]
+verify_jwt = false
