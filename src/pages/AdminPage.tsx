@@ -18,7 +18,7 @@ import React, { useEffect, useState } from 'react';
 import { useConfirm } from '../components/ConfirmDialogContext';
 import { StorageMonitor } from '../components/StorageMonitor';
 import { SystemDiagnosticsPanel } from '../components/SystemDiagnosticsPanel';
-import { formatBytes } from '../lib/formatters';
+import { formatBytes, getExternalUrlHost, sanitizeExternalUrl } from '../lib/formatters';
 import { usePlatformData } from '../lib/platformDataContext';
 import { useCollectiveSession } from '../lib/sessionContext';
 import { callEdgeFunction, deleteFileFromVault, storageProvider } from '../lib/storageProvider';
@@ -69,6 +69,7 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
   const [editingFile, setEditingFile] = useState<ArchiveFile | null>(null);
   const [editFileTitle, setEditFileTitle] = useState('');
   const [editFileDesc, setEditFileDesc] = useState('');
+  const [editFileExternalUrl, setEditFileExternalUrl] = useState('');
   const [editFilePublic, setEditFilePublic] = useState(true);
 
   // Workshop create
@@ -253,6 +254,19 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
   const handleSaveFileEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingFile) return;
+    const trimmedExtUrl = editFileExternalUrl.trim();
+    if (trimmedExtUrl && !sanitizeExternalUrl(trimmedExtUrl)) {
+      fail(new Error('External link must be a valid http:// or https:// URL.'));
+      return;
+    }
+    if (!editingFile.storage_path && !trimmedExtUrl) {
+      fail(
+        new Error(
+          'External-link-only entries require a valid URL. Use Delete to remove this entry.',
+        ),
+      );
+      return;
+    }
     try {
       await callEdgeFunction(
         'admin-manage',
@@ -261,6 +275,7 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
           fileId: editingFile.id,
           title: editFileTitle.trim(),
           description: editFileDesc.trim(),
+          externalUrl: trimmedExtUrl || null,
           isPublic: editFilePublic,
         },
         token,
@@ -1067,6 +1082,31 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                   Publicly accessible
                 </label>
               </div>
+              <div className="min-w-0 space-y-1">
+                <label className="block text-[11px] text-[#8E8E8E]">
+                  {editingFile.storage_path
+                    ? 'EXTERNAL LINK (OPTIONAL)'
+                    : 'EXTERNAL LINK (REQUIRED FOR LINK-ONLY ENTRY)'}
+                </label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="url"
+                    value={editFileExternalUrl}
+                    onChange={(e) => setEditFileExternalUrl(e.target.value)}
+                    placeholder="https://drive.google.com/... (leave blank to remove)"
+                    className="min-w-0 flex-1 border border-[#333333] bg-black px-3 py-2 text-white"
+                  />
+                  {editingFile.storage_path && editFileExternalUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setEditFileExternalUrl('')}
+                      className="min-h-9 border border-[#333333] px-3 py-1.5 text-[11px] text-[#A3A3A3] hover:border-white hover:text-white"
+                    >
+                      REMOVE LINK
+                    </button>
+                  )}
+                </div>
+              </div>
               <textarea
                 rows={2}
                 value={editFileDesc}
@@ -1088,7 +1128,8 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                   <div className="min-w-0">
                     <p className="font-semibold text-white wrap-break-word">{fl.title || fl.file_name}</p>
                     <p className="mt-0.5 break-all text-[10px] text-[#737373]">
-                      {fl.file_name}
+                      {fl.storage_path ? fl.file_name : 'EXTERNAL LINK ENTRY'}
+                      {fl.external_url ? ` · ${getExternalUrlHost(fl.external_url) || fl.external_url}` : ''}
                       {fl.preview_storage_path
                         ? ` · preview attached (${formatBytes(fl.preview_size_bytes)})`
                         : ''}
@@ -1096,7 +1137,10 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#8E8E8E]">
                     <span>
-                      {formatBytes(fl.size_bytes + (fl.preview_size_bytes || 0))} · {fl.download_count} gets
+                      {fl.storage_path
+                        ? formatBytes(fl.size_bytes + (fl.preview_size_bytes || 0))
+                        : 'EXT (0 B)'}{' '}
+                      · {fl.download_count} gets
                     </span>
                     <button
                       type="button"
@@ -1146,6 +1190,7 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                         setEditingFile(fl);
                         setEditFileTitle(fl.title);
                         setEditFileDesc(fl.description);
+                        setEditFileExternalUrl(fl.external_url || '');
                         setEditFilePublic(fl.is_public);
                       }}
                       className="inline-flex min-h-8 min-w-8 items-center justify-center border border-[#262626] px-2 text-[#8E8E8E] hover:text-white"
@@ -1183,7 +1228,10 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                       <td className="px-3 py-2">
                         <p className="text-white">{fl.title || fl.file_name}</p>
                         <p className="text-[10px] text-[#737373]">
-                          {fl.file_name}
+                          {fl.storage_path ? fl.file_name : 'EXTERNAL LINK ENTRY'}
+                          {fl.external_url
+                            ? ` · ${getExternalUrlHost(fl.external_url) || fl.external_url}`
+                            : ''}
                           {fl.preview_storage_path
                             ? ` · preview attached (${formatBytes(fl.preview_size_bytes)})`
                             : ''}
@@ -1203,7 +1251,9 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                         </button>
                       </td>
                       <td className="px-3 py-2 text-[#8E8E8E]">
-                        {formatBytes(fl.size_bytes + (fl.preview_size_bytes || 0))}
+                        {fl.storage_path
+                          ? formatBytes(fl.size_bytes + (fl.preview_size_bytes || 0))
+                          : 'EXT (0 B)'}
                       </td>
                       <td className="px-3 py-2 text-[#8E8E8E]">{fl.download_count}</td>
                       <td className="px-3 py-2 text-right">
@@ -1241,6 +1291,7 @@ export function AdminPage({ onOpenAccess, onNavigate }: AdminPageProps) {
                               setEditingFile(fl);
                               setEditFileTitle(fl.title);
                               setEditFileDesc(fl.description);
+                              setEditFileExternalUrl(fl.external_url || '');
                               setEditFilePublic(fl.is_public);
                             }}
                             className="text-[#8E8E8E] hover:text-white"

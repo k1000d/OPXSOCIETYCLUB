@@ -111,10 +111,11 @@ export interface ArchiveFile {
   size_bytes: number;
   storage_provider: string;
   storage_bucket: string;
-  storage_path: string;
+  storage_path: string | null;
   preview_storage_path: string | null;
   preview_mime_type: string | null;
   preview_size_bytes: number;
+  external_url?: string | null;
   is_public: boolean;
   download_count: number;
   status: 'pending' | 'active';

@@ -1,4 +1,5 @@
 import {
+  ExternalLink,
   FileCode2,
   Film,
   Image as ImageIcon,
@@ -16,6 +17,8 @@ import {
   formatBytes,
   formatDateShort,
   getExtensionCategory,
+  getExternalUrlHost,
+  sanitizeExternalUrl,
 } from '../lib/formatters';
 import { usePlatformData } from '../lib/platformDataContext';
 import { useSignedPreviewUrl } from '../lib/useSignedPreviewUrl';
@@ -34,7 +37,10 @@ interface FileListRowProps {
   onRemovePreview: (file: ArchiveFile) => Promise<void>;
 }
 
-function renderExtensionIcon(ext: string) {
+function renderExtensionIcon(ext: string, isExternalOnly = false) {
+  if (isExternalOnly || ext.toLowerCase() === '.link') {
+    return <ExternalLink className="h-3.5 w-3.5 text-white" />;
+  }
   const cat = getExtensionCategory(ext);
   if (cat === 'IMAGE') return <ImageIcon className="h-3.5 w-3.5 text-[#8E8E8E]" />;
   if (cat === 'VIDEO') return <Film className="h-3.5 w-3.5 text-[#8E8E8E]" />;
@@ -58,8 +64,12 @@ export function FileListRow({
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
   const [busyPreview, setBusyPreview] = useState(false);
 
+  const hasStoredFile = Boolean(file.storage_path);
+  const safeExternalUrl = sanitizeExternalUrl(file.external_url);
+  const externalHost = getExternalUrlHost(file.external_url);
   const hasPreview = fileHasPreviewMedia(file);
   const isVideo = filePreviewIsVideo(file);
+  const displayName = !hasStoredFile ? file.title || file.file_name : file.file_name;
 
   const { previewUrl, loading, ensureFreshUrl, handleMediaError } = useSignedPreviewUrl(
     file,
@@ -136,7 +146,7 @@ export function FileListRow({
     </button>
   ) : (
     <span className="flex h-10 w-14 shrink-0 items-center justify-center border border-[#1F1F1F] bg-[#050505] sm:h-9 sm:w-12">
-      {renderExtensionIcon(file.extension)}
+      {renderExtensionIcon(file.extension, !hasStoredFile)}
     </span>
   );
 
@@ -196,26 +206,40 @@ export function FileListRow({
         type="button"
         onClick={() => onCopyShareLink(file)}
         title="Copy shareable link"
-        aria-label={`Copy shareable link for ${file.file_name}`}
+        aria-label={`Copy shareable link for ${displayName}`}
         className="min-h-8 px-1 text-[#8E8E8E] underline decoration-[#404040] hover:text-white"
       >
         [link]
       </button>
-      <button
-        type="button"
-        onClick={() => onDownload(file)}
-        title="Download file"
-        aria-label={`Download ${file.file_name}`}
-        className="min-h-8 border border-[#404040] px-2.5 py-1 text-white hover:bg-white hover:text-black"
-      >
-        GET ({file.download_count})
-      </button>
+      {safeExternalUrl && (
+        <a
+          href={safeExternalUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={`Open external link (${externalHost || safeExternalUrl})`}
+          className="inline-flex min-h-8 items-center gap-1 whitespace-nowrap border border-white bg-black px-2.5 py-1 text-white hover:bg-white hover:text-black"
+        >
+          <ExternalLink className="h-3 w-3 shrink-0" />
+          OPEN EXTERNAL LINK
+        </a>
+      )}
+      {hasStoredFile && (
+        <button
+          type="button"
+          onClick={() => onDownload(file)}
+          title="Download file"
+          aria-label={`Download ${file.file_name}`}
+          className="min-h-8 whitespace-nowrap border border-[#404040] px-2.5 py-1 text-white hover:bg-white hover:text-black"
+        >
+          GET ({file.download_count})
+        </button>
+      )}
       {isAdmin && (
         <button
           type="button"
           onClick={() => onDelete(file)}
           title="Delete file from storage"
-          aria-label={`Delete ${file.file_name}`}
+          aria-label={`Delete ${displayName}`}
           className="min-h-8 p-1.5 text-[#737373] hover:text-white"
         >
           <Trash2 className="h-3.5 w-3.5" />
@@ -231,17 +255,38 @@ export function FileListRow({
           <div className="flex items-start gap-3">
             {previewThumb}
             <div className="min-w-0 flex-1">
-              <button
-                type="button"
-                onClick={() => (hasPreview ? handleOpenFullscreen() : onDownload(file))}
-                className="block max-w-full break-all text-left font-medium text-white underline decoration-[#404040] hover:decoration-white"
-              >
-                {file.file_name}
-              </button>
+              {hasPreview || hasStoredFile ? (
+                <button
+                  type="button"
+                  onClick={() => (hasPreview ? handleOpenFullscreen() : onDownload(file))}
+                  className="block max-w-full break-all text-left font-medium text-white underline decoration-[#404040] hover:decoration-white"
+                >
+                  {displayName}
+                </button>
+              ) : safeExternalUrl ? (
+                <a
+                  href={safeExternalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block max-w-full wrap-break-word text-left font-medium text-white underline decoration-[#404040] hover:decoration-white"
+                >
+                  {displayName}
+                </a>
+              ) : (
+                <span className="block max-w-full wrap-break-word font-medium text-white">
+                  {displayName}
+                </span>
+              )}
               <p className="mt-1 text-[11px] text-[#8E8E8E]">
-                {file.extension.toUpperCase()} · {formatBytes(file.size_bytes)} ·{' '}
+                {hasStoredFile ? file.extension.toUpperCase() : 'LINK'} ·{' '}
+                {hasStoredFile ? formatBytes(file.size_bytes) : 'EXT (0 B)'} ·{' '}
                 {file.contributor_name || '—'} · {formatDateShort(file.created_at)}
               </p>
+              {externalHost && (
+                <p className="mt-0.5 truncate text-[10px] text-[#A3A3A3]">
+                  EXTERNAL: {externalHost}
+                </p>
+              )}
               {file.description && (
                 <p className="mt-1 line-clamp-2 text-[11px] text-[#737373]">{file.description}</p>
               )}
@@ -277,21 +322,41 @@ export function FileListRow({
             {previewThumb}
 
             <div className="min-w-0">
-              <button
-                type="button"
-                onClick={() => (hasPreview ? handleOpenFullscreen() : onDownload(file))}
-                className="text-left text-white underline decoration-[#404040] hover:decoration-white"
-              >
-                {file.file_name}
-              </button>
+              {hasPreview || hasStoredFile ? (
+                <button
+                  type="button"
+                  onClick={() => (hasPreview ? handleOpenFullscreen() : onDownload(file))}
+                  className="text-left text-white underline decoration-[#404040] hover:decoration-white"
+                >
+                  {displayName}
+                </button>
+              ) : safeExternalUrl ? (
+                <a
+                  href={safeExternalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-left text-white underline decoration-[#404040] hover:decoration-white"
+                >
+                  {displayName}
+                </a>
+              ) : (
+                <span className="text-white">{displayName}</span>
+              )}
+              {externalHost && (
+                <p className="text-[10px] text-[#A3A3A3]">EXTERNAL // {externalHost}</p>
+              )}
               {file.description && (
                 <p className="line-clamp-1 text-[11px] text-[#737373]">{file.description}</p>
               )}
             </div>
           </div>
         </td>
-        <td className="px-3 py-2 text-[#8E8E8E]">{file.extension.toUpperCase()}</td>
-        <td className="px-3 py-2 text-[#D4D4D4]">{formatBytes(file.size_bytes)}</td>
+        <td className="px-3 py-2 text-[#8E8E8E]">
+          {hasStoredFile ? file.extension.toUpperCase() : 'LINK'}
+        </td>
+        <td className="px-3 py-2 text-[#D4D4D4]">
+          {hasStoredFile ? formatBytes(file.size_bytes) : 'EXT (0 B)'}
+        </td>
         <td className="px-3 py-2 text-[#8E8E8E]">{file.contributor_name || '—'}</td>
         <td className="px-3 py-2 text-[#8E8E8E]">{formatDateShort(file.created_at)}</td>
         <td className="px-3 py-2">{actionControls}</td>

@@ -7,6 +7,7 @@ export interface UploadRequestInput {
   title?: string;
   description?: string;
   contributorName?: string;
+  externalUrl?: string | null;
   previewFile?: File | null;
   sessionToken: string;
   onProgress?: (percent: number) => void;
@@ -112,6 +113,7 @@ export class SupabaseStorageProvider implements StorageProvider {
       title,
       description,
       contributorName,
+      externalUrl,
       previewFile,
       sessionToken,
       onProgress,
@@ -132,6 +134,7 @@ export class SupabaseStorageProvider implements StorageProvider {
         title,
         description,
         contributorName,
+        externalUrl: externalUrl || null,
         previewFileName: previewFile?.name || null,
         previewSize: previewFile?.size || 0,
         previewMimeType: previewFile?.type || null,
@@ -179,6 +182,29 @@ export class SupabaseStorageProvider implements StorageProvider {
       ).catch(() => {});
       throw err;
     }
+  }
+
+  async createExternalLinkEntry(input: {
+    folderId: string;
+    externalUrl: string;
+    title?: string;
+    description?: string;
+    contributorName?: string;
+    sessionToken: string;
+  }): Promise<UploadResult> {
+    return callEdgeFunction<UploadResult>(
+      'storage-sign-upload',
+      {
+        folderId: input.folderId,
+        fileName: '',
+        fileSize: 0,
+        title: input.title,
+        description: input.description,
+        contributorName: input.contributorName,
+        externalUrl: input.externalUrl,
+      },
+      input.sessionToken,
+    );
   }
 
   async uploadPreviewForFile(

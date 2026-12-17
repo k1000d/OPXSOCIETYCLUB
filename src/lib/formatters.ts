@@ -39,8 +39,19 @@ export function sanitizeExternalUrl(url: string | null | undefined): string | nu
   }
 }
 
+export function getExternalUrlHost(url: string | null | undefined): string | null {
+  const safe = sanitizeExternalUrl(url);
+  if (!safe) return null;
+  try {
+    return new URL(safe).hostname.replace(/^www\./, '');
+  } catch {
+    return null;
+  }
+}
+
 export function getExtensionCategory(ext: string): string {
   const e = ext.toLowerCase();
+  if (e === '.link') return 'EXTERNAL LINK';
   if (e === '.toe' || e === '.tox') return 'TOUCHDESIGNER';
   if (e === '.avc' || e === '.avp') return 'RESOLUME';
   if (e === '.glsl' || e === '.html' || e === '.js') return 'CODE / SHADER';

@@ -117,6 +117,19 @@ function sanitizeFileName(name: string): string {
   return cleaned || `upload_${Date.now()}`;
 }
 
+function sanitizeHttpUrl(raw: unknown): string | null {
+  if (!raw) return null;
+  const str = String(raw).trim();
+  if (!str || str.length > 2048) return null;
+  try {
+    const parsed = new URL(str);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -159,21 +172,97 @@ Deno.serve(async (req) => {
 
     const body = await req.json();
     const folderId = String(body?.folderId || "");
-    const rawFileName = String(body?.fileName || "");
+    const rawFileName = String(body?.fileName || "").trim();
     const fileSize = Number(body?.fileSize || 0);
     const mimeType = String(body?.mimeType || "application/octet-stream");
-    const title = String(body?.title || "").trim() || rawFileName;
+    const rawTitle = String(body?.title || "").trim();
     const description = String(body?.description || "").trim();
     const contributorName = body?.contributorName ? String(body.contributorName).trim().slice(0, 80) : null;
+
+    const rawExternalInput = body?.externalUrl !== undefined && body?.externalUrl !== null
+      ? String(body.externalUrl).trim()
+      : "";
+    let validExternalUrl: string | null = null;
+    if (rawExternalInput) {
+      validExternalUrl = sanitizeHttpUrl(rawExternalInput);
+      if (!validExternalUrl) {
+        return errorResponse("Invalid external link. Only valid http:// and https:// URLs are permitted.", 400);
+      }
+    }
 
     const previewFileName = body?.previewFileName ? String(body.previewFileName) : null;
     const previewSize = Number(body?.previewSize || 0);
     const previewMimeType = body?.previewMimeType ? String(body.previewMimeType) : null;
 
-    if (!folderId || !rawFileName || fileSize <= 0) {
-      return errorResponse("Invalid upload metadata", 400);
+    const isExternalOnly = !rawFileName && fileSize === 0 && Boolean(validExternalUrl);
+
+    if (!folderId) {
+      return errorResponse("Destination folder is required", 400);
+    }
+    if (!isExternalOnly && (!rawFileName || fileSize <= 0)) {
+      return errorResponse("Select a local file or enter a valid external link", 400);
     }
 
+    const { data: folder, error: folderErr } = await supabase
+      .from("folders")
+      .select("id, path, is_public, workshop_id")
+      .eq("id", folderId)
+      .single();
+
+    if (folderErr || !folder) {
+      return errorResponse("Destination folder not found", 404);
+    }
+
+    const { data: isPubEffective } = await supabase.rpc("is_folder_effectively_public", {
+      p_folder_id: folder.id,
+    });
+
+    if (isExternalOnly && validExternalUrl) {
+      const parsed = new URL(validExternalUrl);
+      const urlSummary = `${parsed.hostname}${parsed.pathname && parsed.pathname !== "/" ? parsed.pathname : ""}`.slice(0, 120);
+      const cleanTitle = (rawTitle || urlSummary).slice(0, 140);
+      const safeLinkName = sanitizeFileName(rawTitle || parsed.hostname).slice(0, 120);
+      const fileId = crypto.randomUUID();
+
+      const { data: insertedFile, error: insertErr } = await supabase
+        .from("files")
+        .insert({
+          id: fileId,
+          folder_id: folder.id,
+          title: cleanTitle,
+          description: description.slice(0, 1200),
+          contributor_name: contributorName,
+          file_name: safeLinkName,
+          extension: ".link",
+          mime_type: "text/uri-list",
+          size_bytes: 0,
+          storage_provider: "external",
+          storage_bucket: "external",
+          storage_path: null,
+          preview_storage_path: null,
+          preview_mime_type: null,
+          preview_size_bytes: 0,
+          external_url: validExternalUrl,
+          is_public: isPubEffective ?? folder.is_public,
+          status: "active",
+        })
+        .select("*")
+        .single();
+
+      if (insertErr || !insertedFile) {
+        return errorResponse(`Failed to save external link entry: ${insertErr?.message || "Unknown error"}`, 500);
+      }
+
+      const { data: stats } = await supabase.rpc("get_storage_stats");
+      return jsonResponse({
+        fileId,
+        externalOnly: true,
+        file: insertedFile,
+        stats,
+      });
+    }
+
+    const title = rawTitle || rawFileName;
     const safeFileName = sanitizeFileName(rawFileName);
     const extIdx = safeFileName.lastIndexOf(".");
     const extension = extIdx >= 0 ? safeFileName.slice(extIdx).toLowerCase() : "";
@@ -202,20 +291,6 @@ Deno.serve(async (req) => {
       }
     }
 
-    const { data: folder, error: folderErr } = await supabase
-      .from("folders")
-      .select("id, path, is_public, workshop_id")
-      .eq("id", folderId)
-      .single();
-
-    if (folderErr || !folder) {
-      return errorResponse("Destination folder not found", 404);
-    }
-
-    const { data: isPubEffective } = await supabase.rpc("is_folder_effectively_public", {
-      p_folder_id: folder.id,
-    });
-
     const fileId = crypto.randomUUID();
     const storagePath = `folders/${folder.id}/${fileId}/${safeFileName}`;
     const previewStoragePath = safePreviewName
@@ -238,6 +313,7 @@ Deno.serve(async (req) => {
       preview_storage_path: previewStoragePath,
       preview_mime_type: previewMimeType,
       preview_size_bytes: previewStoragePath ? previewSize : 0,
+      external_url: validExternalUrl,
       is_public: isPubEffective ?? folder.is_public,
       status: "pending",
     });

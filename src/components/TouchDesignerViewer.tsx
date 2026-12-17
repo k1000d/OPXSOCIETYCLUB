@@ -1,6 +1,11 @@
-import { Download, ImagePlus, Maximize2, Play, Trash2, X } from 'lucide-react';
+import { Download, ExternalLink, ImagePlus, Maximize2, Play, Trash2, X } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
-import { filePreviewIsVideo, formatBytes, formatDateShort } from '../lib/formatters';
+import {
+  filePreviewIsVideo,
+  formatBytes,
+  formatDateShort,
+  sanitizeExternalUrl,
+} from '../lib/formatters';
 import { usePlatformData } from '../lib/platformDataContext';
 import { useSignedPreviewUrl } from '../lib/useSignedPreviewUrl';
 import { ArchiveFile } from '../types/platform';
@@ -39,6 +44,7 @@ export function TouchDesignerViewer({
   const [busyPreview, setBusyPreview] = useState(false);
 
   const isVideo = filePreviewIsVideo(file);
+  const safeExternalUrl = sanitizeExternalUrl(file.external_url);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -248,7 +254,7 @@ export function TouchDesignerViewer({
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[11px] text-[#737373]">{file.download_count} GETs</span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {isAdmin && onDelete && (
                   <button
                     type="button"
@@ -260,14 +266,27 @@ export function TouchDesignerViewer({
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => onDownload(file)}
-                  className="flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#404040] bg-black px-3 py-1 text-xs text-white transition-colors hover:bg-white hover:text-black"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  DOWNLOAD {file.extension}
-                </button>
+                {safeExternalUrl && (
+                  <a
+                    href={safeExternalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap border border-white bg-black px-2.5 py-1 text-xs text-white transition-colors hover:bg-white hover:text-black"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    OPEN EXTERNAL LINK
+                  </a>
+                )}
+                {file.storage_path && (
+                  <button
+                    type="button"
+                    onClick={() => onDownload(file)}
+                    className="flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#404040] bg-black px-3 py-1 text-xs text-white transition-colors hover:bg-white hover:text-black"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    DOWNLOAD {file.extension}
+                  </button>
+                )}
               </div>
             </div>
           </div>

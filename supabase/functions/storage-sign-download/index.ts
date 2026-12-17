@@ -268,6 +268,9 @@ Deno.serve(async (req) => {
     let previewUrl: string | null = null;
 
     if (action === "download") {
+      if (!fileRow.storage_path) {
+        return errorResponse("This project uses an external link rather than a stored file.", 400);
+      }
       const { data: signed, error: signErr } = await supabase.storage
         .from(fileRow.storage_bucket)
         .createSignedUrl(fileRow.storage_path, 300, { download: fileRow.file_name });
@@ -280,7 +283,7 @@ Deno.serve(async (req) => {
 
     const previewTargetPath = fileRow.preview_storage_path
       ? fileRow.preview_storage_path
-      : NATIVE_PREVIEW_EXTENSIONS.has(String(fileRow.extension || "").toLowerCase())
+      : fileRow.storage_path && NATIVE_PREVIEW_EXTENSIONS.has(String(fileRow.extension || "").toLowerCase())
         ? fileRow.storage_path
         : null;
 

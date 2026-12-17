@@ -147,6 +147,7 @@ export function FileExplorer({
           (fl.title.toLowerCase().includes(q) ||
             fl.file_name.toLowerCase().includes(q) ||
             fl.description.toLowerCase().includes(q) ||
+            (fl.external_url || '').toLowerCase().includes(q) ||
             (fl.contributor_name || '').toLowerCase().includes(q))
         : fl.folder_id === activeFolderId,
     );

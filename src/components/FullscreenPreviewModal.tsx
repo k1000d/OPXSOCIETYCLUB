@@ -1,6 +1,6 @@
-import { Download, RefreshCw, X } from 'lucide-react';
+import { Download, ExternalLink, RefreshCw, X } from 'lucide-react';
 import { useEffect } from 'react';
-import { formatBytes, filePreviewIsVideo } from '../lib/formatters';
+import { formatBytes, filePreviewIsVideo, sanitizeExternalUrl } from '../lib/formatters';
 import { ArchiveFile } from '../types/platform';
 
 interface FullscreenPreviewModalProps {
@@ -23,6 +23,7 @@ export function FullscreenPreviewModal({
   onClose,
 }: FullscreenPreviewModalProps) {
   const isVideo = filePreviewIsVideo(file);
+  const safeExternalUrl = sanitizeExternalUrl(file.external_url);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -59,14 +60,27 @@ export function FullscreenPreviewModal({
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             REFRESH URL
           </button>
-          <button
-            type="button"
-            onClick={() => onDownload(file)}
-            className="flex min-h-8 items-center gap-1.5 border border-[#404040] px-3 py-1.5 text-xs text-white hover:bg-white hover:text-black"
-          >
-            <Download className="h-3.5 w-3.5" />
-            DOWNLOAD
-          </button>
+          {safeExternalUrl && (
+            <a
+              href={safeExternalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-8 items-center gap-1.5 border border-white px-3 py-1.5 text-xs text-white hover:bg-white hover:text-black"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              OPEN EXTERNAL LINK
+            </a>
+          )}
+          {file.storage_path && (
+            <button
+              type="button"
+              onClick={() => onDownload(file)}
+              className="flex min-h-8 items-center gap-1.5 border border-[#404040] px-3 py-1.5 text-xs text-white hover:bg-white hover:text-black"
+            >
+              <Download className="h-3.5 w-3.5" />
+              DOWNLOAD
+            </button>
+          )}
           <button
             type="button"
             onClick={onClose}

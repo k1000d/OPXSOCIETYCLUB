@@ -1,6 +1,6 @@
 import { AlertTriangle, CheckCircle2, FileUp, Trash2, Upload, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { formatMB } from '../lib/formatters';
+import { formatMB, sanitizeExternalUrl } from '../lib/formatters';
 import { usePlatformData } from '../lib/platformDataContext';
 import { useCollectiveSession } from '../lib/sessionContext';
 import { storageProvider } from '../lib/storageProvider';
@@ -36,13 +36,20 @@ export function FileUploadModal({
   const [contributorName, setContributorName] = useState('');
   const [projectTitle, setProjectTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [externalUrl, setExternalUrl] = useState('');
   const [queue, setQueue] = useState<QueuedItem[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [uploadingAll, setUploadingAll] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
 
   useEffect(() => {
     if (open && defaultFolderId) {
       setFolderId(defaultFolderId);
+    }
+    if (open) {
+      setSubmitError(null);
+      setSubmitSuccess(null);
     }
   }, [open, defaultFolderId]);
 
@@ -66,6 +73,11 @@ export function FileUploadModal({
     !settings.uploads_enabled ||
     (session.role === 'contributor' && !settings.contributor_uploads_enabled);
 
+  const queuedFilesCount = queue.filter((q) => q.status === 'queued').length;
+  const hasQueuedFiles = queuedFilesCount > 0;
+  const trimmedExternalUrl = externalUrl.trim();
+  const hasExternalUrl = trimmedExternalUrl.length > 0;
+
   if (!open) return null;
 
   const validateFile = (f: File): string | null => {
@@ -82,6 +94,8 @@ export function FileUploadModal({
 
   const addFiles = (filesList: FileList | null) => {
     if (!filesList) return;
+    setSubmitError(null);
+    setSubmitSuccess(null);
     const next: QueuedItem[] = [];
     Array.from(filesList).forEach((f) => {
       const validationErr = validateFile(f);
@@ -106,49 +120,97 @@ export function FileUploadModal({
   };
 
   const startUpload = async () => {
-    if (!token || !canUploadSession || !effectiveFolderId || quotaExceeded || storageFull) return;
-    setUploadingAll(true);
+    if (!token || !canUploadSession || !effectiveFolderId) return;
+    if (!hasQueuedFiles && !hasExternalUrl) return;
+    if (hasQueuedFiles && (quotaExceeded || storageFull)) return;
 
-    for (const item of queue) {
-      if (item.status === 'done' || item.status === 'error') continue;
-      setQueue((prev) =>
-        prev.map((q) => (q.id === item.id ? { ...q, status: 'uploading', progress: 0 } : q)),
-      );
-      try {
-        await storageProvider.uploadFile({
-          folderId: effectiveFolderId,
-          file: item.file,
-          title: queue.length === 1 && projectTitle.trim() ? projectTitle.trim() : item.file.name,
-          description: description.trim(),
-          contributorName: contributorName.trim() || undefined,
-          previewFile: item.previewFile,
-          sessionToken: token,
-          onProgress: (pct) => {
-            setQueue((prev) =>
-              prev.map((q) => (q.id === item.id ? { ...q, progress: pct } : q)),
-            );
-          },
-        });
-        setQueue((prev) =>
-          prev.map((q) => (q.id === item.id ? { ...q, status: 'done', progress: 100 } : q)),
+    setSubmitError(null);
+    setSubmitSuccess(null);
+
+    let safeExternalUrl: string | null = null;
+    if (hasExternalUrl) {
+      safeExternalUrl = sanitizeExternalUrl(trimmedExternalUrl);
+      if (!safeExternalUrl) {
+        setSubmitError(
+          'External link must be a valid http:// or https:// URL (e.g. Google Drive, Dropbox, OneDrive, WeTransfer, GitHub).',
         );
-      } catch (err) {
-        setQueue((prev) =>
-          prev.map((q) =>
-            q.id === item.id
-              ? {
-                  ...q,
-                  status: 'error',
-                  error: err instanceof Error ? err.message : 'Upload failed',
-                }
-              : q,
-          ),
-        );
+        return;
       }
     }
 
-    await refreshAll();
-    setUploadingAll(false);
+    setUploadingAll(true);
+
+    try {
+      if (!hasQueuedFiles && safeExternalUrl) {
+        await storageProvider.createExternalLinkEntry({
+          folderId: effectiveFolderId,
+          externalUrl: safeExternalUrl,
+          title: projectTitle.trim() || undefined,
+          description: description.trim(),
+          contributorName: contributorName.trim() || undefined,
+          sessionToken: token,
+        });
+        await refreshAll();
+        setProjectTitle('');
+        setDescription('');
+        setExternalUrl('');
+        setSubmitSuccess('External link entry saved to archive (0 B storage quota used).');
+        return;
+      }
+
+      let anyFailed = false;
+      for (const item of queue) {
+        if (item.status === 'done' || item.status === 'error') continue;
+        setQueue((prev) =>
+          prev.map((q) => (q.id === item.id ? { ...q, status: 'uploading', progress: 0 } : q)),
+        );
+        try {
+          await storageProvider.uploadFile({
+            folderId: effectiveFolderId,
+            file: item.file,
+            title:
+              queuedFilesCount === 1 && projectTitle.trim()
+                ? projectTitle.trim()
+                : item.file.name,
+            description: description.trim(),
+            contributorName: contributorName.trim() || undefined,
+            externalUrl: safeExternalUrl,
+            previewFile: item.previewFile,
+            sessionToken: token,
+            onProgress: (pct) => {
+              setQueue((prev) =>
+                prev.map((q) => (q.id === item.id ? { ...q, progress: pct } : q)),
+              );
+            },
+          });
+          setQueue((prev) =>
+            prev.map((q) => (q.id === item.id ? { ...q, status: 'done', progress: 100 } : q)),
+          );
+        } catch (err) {
+          anyFailed = true;
+          setQueue((prev) =>
+            prev.map((q) =>
+              q.id === item.id
+                ? {
+                    ...q,
+                    status: 'error',
+                    error: err instanceof Error ? err.message : 'Upload failed',
+                  }
+                : q,
+            ),
+          );
+        }
+      }
+
+      await refreshAll();
+      if (!anyFailed && safeExternalUrl) {
+        setExternalUrl('');
+      }
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Submission failed');
+    } finally {
+      setUploadingAll(false);
+    }
   };
 
   return (
@@ -229,9 +291,21 @@ export function FileUploadModal({
               <AlertTriangle className="h-4 w-4 shrink-0" />
               <span>
                 {storageFull
-                  ? 'Collective storage is at maximum capacity. Uploads are locked.'
+                  ? 'Collective storage is at maximum capacity for local files. External links can still be submitted without consuming quota.'
                   : 'Selected files exceed remaining storage capacity.'}
               </span>
+            </div>
+          )}
+
+          {submitError && (
+            <div className="border border-red-500/60 bg-red-500/10 p-3 text-red-400 wrap-break-word">
+              ERROR: {submitError}
+            </div>
+          )}
+
+          {submitSuccess && (
+            <div className="border border-white bg-white px-3 py-2 font-semibold text-black wrap-break-word">
+              &gt; {submitSuccess}
             </div>
           )}
 
@@ -262,13 +336,13 @@ export function FileUploadModal({
               />
             </div>
 
-            <div className="min-w-0">
+            <div className="min-w-0 sm:col-span-2">
               <label className="block text-[#8E8E8E]">PROJECT TITLE (OPTIONAL)</label>
               <input
                 type="text"
                 value={projectTitle}
                 onChange={(e) => setProjectTitle(e.target.value)}
-                placeholder="Used when uploading a single project"
+                placeholder="Used when submitting a single project or external link"
                 className="mt-1.5 w-full border border-[#333333] bg-black px-3 py-2 text-white focus:border-white focus:outline-none"
               />
             </div>
@@ -280,6 +354,21 @@ export function FileUploadModal({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Notes, build version, dependencies..."
+                className="mt-1.5 w-full border border-[#333333] bg-black px-3 py-2 text-white focus:border-white focus:outline-none"
+              />
+            </div>
+
+            <div className="min-w-0">
+              <label className="block text-[#8E8E8E]">EXTERNAL LINK (OPTIONAL)</label>
+              <input
+                type="url"
+                value={externalUrl}
+                onChange={(e) => {
+                  setExternalUrl(e.target.value);
+                  if (submitError) setSubmitError(null);
+                  if (submitSuccess) setSubmitSuccess(null);
+                }}
+                placeholder="https://drive.google.com/... (Drive, Dropbox, GitHub...)"
                 className="mt-1.5 w-full border border-[#333333] bg-black px-3 py-2 text-white focus:border-white focus:outline-none"
               />
             </div>
@@ -407,9 +496,8 @@ export function FileUploadModal({
               !configured ||
               !canUploadSession ||
               uploadsBlockedByPolicy ||
-              quotaExceeded ||
-              storageFull ||
-              queue.filter((q) => q.status === 'queued').length === 0
+              (!hasQueuedFiles && !hasExternalUrl) ||
+              (hasQueuedFiles && (quotaExceeded || storageFull))
             }
             onClick={startUpload}
             className="flex min-h-9 items-center gap-2 bg-white px-4 py-1.5 font-semibold text-black disabled:opacity-40"

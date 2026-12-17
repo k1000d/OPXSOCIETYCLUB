@@ -1,6 +1,7 @@
 import {
   Copy,
   Download,
+  ExternalLink,
   FileCode2,
   Film,
   Image as ImageIcon,
@@ -18,6 +19,8 @@ import {
   formatBytes,
   formatDateShort,
   getExtensionCategory,
+  getExternalUrlHost,
+  sanitizeExternalUrl,
 } from '../lib/formatters';
 import { usePlatformData } from '../lib/platformDataContext';
 import { useSignedPreviewUrl } from '../lib/useSignedPreviewUrl';
@@ -37,7 +40,10 @@ interface ArchiveFileGridCardProps {
   onRemovePreview?: (file: ArchiveFile) => Promise<void>;
 }
 
-function renderFallbackExtensionIcon(ext: string) {
+function renderFallbackExtensionIcon(ext: string, isExternalOnly = false) {
+  if (isExternalOnly || ext.toLowerCase() === '.link') {
+    return <ExternalLink className="h-4 w-4 text-white" />;
+  }
   const cat = getExtensionCategory(ext);
   if (cat === 'IMAGE') return <ImageIcon className="h-4 w-4 text-[#8E8E8E]" />;
   if (cat === 'VIDEO') return <Film className="h-4 w-4 text-[#8E8E8E]" />;
@@ -66,6 +72,9 @@ export function ArchiveFileGridCard({
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
   const [busyPreview, setBusyPreview] = useState(false);
 
+  const hasStoredFile = Boolean(file.storage_path);
+  const safeExternalUrl = sanitizeExternalUrl(file.external_url);
+  const externalHost = getExternalUrlHost(file.external_url);
   const hasPreview = fileHasPreviewMedia(file);
   const isVideo = filePreviewIsVideo(file);
 
@@ -209,20 +218,26 @@ export function ArchiveFileGridCard({
           <div>
             <div className="flex items-start justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
-                {!hasPreview && renderFallbackExtensionIcon(file.extension)}
+                {!hasPreview && renderFallbackExtensionIcon(file.extension, !hasStoredFile)}
                 <span className="truncate text-xs font-medium text-white">
                   {file.title || file.file_name}
                 </span>
               </div>
               <span className="shrink-0 text-[10px] text-[#8E8E8E]">
-                {file.extension.toUpperCase()}
+                {hasStoredFile ? file.extension.toUpperCase() : 'LINK'}
               </span>
             </div>
 
             <p className="mt-1.5 text-[11px] text-[#737373]">
-              {formatBytes(file.size_bytes)} · {formatDateShort(file.created_at)}
+              {hasStoredFile ? formatBytes(file.size_bytes) : 'EXT (0 B)'} ·{' '}
+              {formatDateShort(file.created_at)}
               {file.contributor_name ? ` · ${file.contributor_name}` : ''}
             </p>
+            {externalHost && (
+              <p className="mt-1 truncate text-[10px] text-[#A3A3A3]">
+                EXTERNAL // {externalHost}
+              </p>
+            )}
             {file.description && (
               <p className="mt-2 line-clamp-2 text-xs text-[#A3A3A3]">{file.description}</p>
             )}
@@ -274,7 +289,7 @@ export function ArchiveFileGridCard({
                 <Copy className="h-3 w-3" />
                 copy link
               </button>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 {isAdmin && (
                   <button
                     type="button"
@@ -286,14 +301,27 @@ export function ArchiveFileGridCard({
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => onDownload(file)}
-                  className="flex min-h-8 items-center gap-1 border border-[#404040] px-2.5 py-1 text-white hover:bg-white hover:text-black"
-                >
-                  <Download className="h-3 w-3" />
-                  GET
-                </button>
+                {safeExternalUrl && (
+                  <a
+                    href={safeExternalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-8 items-center gap-1 whitespace-nowrap border border-white bg-black px-2.5 py-1 text-white hover:bg-white hover:text-black"
+                  >
+                    <ExternalLink className="h-3 w-3 shrink-0" />
+                    OPEN EXTERNAL LINK
+                  </a>
+                )}
+                {hasStoredFile && (
+                  <button
+                    type="button"
+                    onClick={() => onDownload(file)}
+                    className="flex min-h-8 items-center gap-1 whitespace-nowrap border border-[#404040] px-2.5 py-1 text-white hover:bg-white hover:text-black"
+                  >
+                    <Download className="h-3 w-3" />
+                    GET
+                  </button>
+                )}
               </div>
             </div>
           </div>

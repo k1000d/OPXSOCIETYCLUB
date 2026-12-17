@@ -655,6 +655,32 @@ Deno.serve(async (req) => {
       if (body?.isPublic !== undefined) {
         updates.is_public = Boolean(body.isPublic);
       }
+      if (body?.externalUrl !== undefined) {
+        const rawUrl = body.externalUrl === null ? "" : String(body.externalUrl).trim();
+        if (!rawUrl) {
+          const { data: existingRow } = await supabase
+            .from("files")
+            .select("storage_path")
+            .eq("id", fileId)
+            .single();
+          if (!existingRow?.storage_path) {
+            return errorResponse(
+              "Cannot remove external link from a link-only entry. Provide a valid URL or delete the entry.",
+              400,
+            );
+          }
+          updates.external_url = null;
+        } else {
+          if (rawUrl.length > 2048) {
+            return errorResponse("External URL is too long", 400);
+          }
+          const safeUrl = sanitizeHttpUrl(rawUrl);
+          if (!safeUrl) {
+            return errorResponse("External link must be a valid http:// or https:// URL", 400);
+          }
+          updates.external_url = safeUrl;
+        }
+      }
       const { data: updated, error: uErr } = await supabase
         .from("files")
         .update(updates)
