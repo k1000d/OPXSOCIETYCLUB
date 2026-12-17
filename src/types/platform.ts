@@ -7,16 +7,43 @@ export type RouteSection =
   | 'collective'
   | 'admin';
 
+export interface SocialLinkItem {
+  label: string;
+  url: string;
+}
+
 export interface CollectiveMember {
+  id?: string;
   name: string;
   role: string;
+  bio?: string;
   link?: string;
+  social_links?: SocialLinkItem[];
+  image_path?: string | null;
+  image_size_bytes?: number;
+  image_url?: string | null;
 }
 
 export interface CollectiveExhibition {
   year: string;
   title: string;
   venue: string;
+  url?: string;
+}
+
+export interface CollectiveProjectItem {
+  title: string;
+  year?: string;
+  description?: string;
+  url?: string;
+}
+
+export interface CollectiveResidencyItem {
+  year: string;
+  institution: string;
+  location?: string;
+  description?: string;
+  url?: string;
 }
 
 export interface ExternalLinkItem {
@@ -26,10 +53,17 @@ export interface ExternalLinkItem {
 
 export interface CollectiveInfo {
   statement: string;
+  secondary_description?: string;
+  logo_image_path?: string | null;
+  logo_size_bytes?: number;
+  logo_image_url?: string | null;
   members: CollectiveMember[];
   collaborations: string[];
   exhibitions: CollectiveExhibition[];
+  projects?: CollectiveProjectItem[];
+  residencies?: CollectiveResidencyItem[];
   contact_email: string;
+  social_links?: SocialLinkItem[];
   external_links: ExternalLinkItem[];
 }
 
@@ -129,6 +163,7 @@ export interface LabProject {
 export interface StorageStats {
   quota_bytes: number;
   used_bytes: number;
+  collective_media_bytes?: number;
   reserved_bytes: number;
   remaining_bytes: number;
   file_count: number;

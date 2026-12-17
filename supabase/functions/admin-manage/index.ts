@@ -19,6 +19,7 @@ interface SessionPayload {
 }
 
 const ALLOWED_PREVIEW_EXTENSIONS = new Set([".mp4", ".webm", ".gif", ".png", ".jpg", ".jpeg", ".webp"]);
+const ALLOWED_COLLECTIVE_IMAGE_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif"]);
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -183,6 +184,167 @@ function sanitizeHttpUrl(raw: unknown): string | null {
   } catch {
     return null;
   }
+}
+
+function isValidCollectiveStoragePath(raw: unknown): string | null {
+  if (!raw) return null;
+  const cleaned = String(raw).replace(/^\/+/, "").trim();
+  if (!cleaned || cleaned.includes("..")) return null;
+  if (!cleaned.startsWith("collective/logo/") && !cleaned.startsWith("collective/members/")) {
+    return null;
+  }
+  return cleaned;
+}
+
+function collectCollectiveMediaPaths(info: Record<string, unknown> | null | undefined): Set<string> {
+  const paths = new Set<string>();
+  if (!info || typeof info !== "object") return paths;
+  const logoPath = isValidCollectiveStoragePath(info.logo_image_path);
+  if (logoPath) paths.add(logoPath);
+  if (Array.isArray(info.members)) {
+    for (const m of info.members) {
+      if (m && typeof m === "object") {
+        const mp = isValidCollectiveStoragePath((m as Record<string, unknown>).image_path);
+        if (mp) paths.add(mp);
+      }
+    }
+  }
+  return paths;
+}
+
+function sumCollectiveMediaBytes(info: Record<string, unknown> | null | undefined): number {
+  if (!info || typeof info !== "object") return 0;
+  let total = 0;
+  if (isValidCollectiveStoragePath(info.logo_image_path)) {
+    total += Math.max(0, Number(info.logo_size_bytes || 0));
+  }
+  if (Array.isArray(info.members)) {
+    for (const m of info.members) {
+      if (m && typeof m === "object") {
+        const rec = m as Record<string, unknown>;
+        if (isValidCollectiveStoragePath(rec.image_path)) {
+          total += Math.max(0, Number(rec.image_size_bytes || 0));
+        }
+      }
+    }
+  }
+  return total;
+}
+
+function sanitizeLinkItems(raw: unknown, maxItems = 30): Array<{ label: string; url: string }> {
+  if (!Array.isArray(raw)) return [];
+  const out: Array<{ label: string; url: string }> = [];
+  for (const item of raw.slice(0, maxItems)) {
+    if (!item || typeof item !== "object") continue;
+    const rec = item as Record<string, unknown>;
+    const safeUrl = sanitizeHttpUrl(rec.url);
+    if (!safeUrl) continue;
+    const label = String(rec.label || "").trim().slice(0, 80) || safeUrl;
+    out.push({ label, url: safeUrl });
+  }
+  return out;
+}
+
+function sanitizeCollectiveInfo(raw: unknown): Record<string, unknown> {
+  const input = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const logoImagePath = isValidCollectiveStoragePath(input.logo_image_path);
+  const logoImageUrl = sanitizeHttpUrl(input.logo_image_url);
+
+  const members: Array<Record<string, unknown>> = [];
+  if (Array.isArray(input.members)) {
+    for (const item of input.members.slice(0, 100)) {
+      if (!item || typeof item !== "object") continue;
+      const m = item as Record<string, unknown>;
+      const name = String(m.name || "").trim().slice(0, 120);
+      if (!name) continue;
+      const imagePath = isValidCollectiveStoragePath(m.image_path);
+      const imageUrl = sanitizeHttpUrl(m.image_url);
+      members.push({
+        id: m.id ? String(m.id).trim().slice(0, 64) : crypto.randomUUID(),
+        name,
+        role: String(m.role || "").trim().slice(0, 160),
+        bio: m.bio ? String(m.bio).trim().slice(0, 1200) : "",
+        link: sanitizeHttpUrl(m.link) ?? "",
+        social_links: sanitizeLinkItems(m.social_links, 15),
+        image_path: imagePath,
+        image_size_bytes: imagePath ? Math.max(0, Number(m.image_size_bytes || 0)) : 0,
+        image_url: imageUrl,
+      });
+    }
+  }
+
+  const exhibitions: Array<Record<string, unknown>> = [];
+  if (Array.isArray(input.exhibitions)) {
+    for (const item of input.exhibitions.slice(0, 100)) {
+      if (!item || typeof item !== "object") continue;
+      const ex = item as Record<string, unknown>;
+      const title = String(ex.title || "").trim().slice(0, 180);
+      if (!title) continue;
+      exhibitions.push({
+        year: String(ex.year || "").trim().slice(0, 32),
+        title,
+        venue: String(ex.venue || "").trim().slice(0, 180),
+        url: sanitizeHttpUrl(ex.url) ?? "",
+      });
+    }
+  }
+
+  const collaborations: string[] = [];
+  if (Array.isArray(input.collaborations)) {
+    for (const item of input.collaborations.slice(0, 100)) {
+      const text = String(item || "").trim().slice(0, 240);
+      if (text) collaborations.push(text);
+    }
+  }
+
+  const projects: Array<Record<string, unknown>> = [];
+  if (Array.isArray(input.projects)) {
+    for (const item of input.projects.slice(0, 100)) {
+      if (!item || typeof item !== "object") continue;
+      const pr = item as Record<string, unknown>;
+      const title = String(pr.title || "").trim().slice(0, 180);
+      if (!title) continue;
+      projects.push({
+        title,
+        year: String(pr.year || "").trim().slice(0, 32),
+        description: String(pr.description || "").trim().slice(0, 1000),
+        url: sanitizeHttpUrl(pr.url) ?? "",
+      });
+    }
+  }
+
+  const residencies: Array<Record<string, unknown>> = [];
+  if (Array.isArray(input.residencies)) {
+    for (const item of input.residencies.slice(0, 100)) {
+      if (!item || typeof item !== "object") continue;
+      const rs = item as Record<string, unknown>;
+      const institution = String(rs.institution || "").trim().slice(0, 180);
+      if (!institution) continue;
+      residencies.push({
+        year: String(rs.year || "").trim().slice(0, 32),
+        institution,
+        location: String(rs.location || "").trim().slice(0, 160),
+        description: String(rs.description || "").trim().slice(0, 1000),
+        url: sanitizeHttpUrl(rs.url) ?? "",
+      });
+    }
+  }
+
+  return {
+    statement: String(input.statement || "").trim().slice(0, 3000),
+    secondary_description: String(input.secondary_description || "").trim().slice(0, 3000),
+    logo_image_path: logoImagePath,
+    logo_size_bytes: logoImagePath ? Math.max(0, Number(input.logo_size_bytes || 0)) : 0,
+    logo_image_url: logoImageUrl,
+    members,
+    collaborations,
+    exhibitions,
+    projects,
+    residencies,
+    contact_email: String(input.contact_email || "").trim().slice(0, 160),
+    social_links: sanitizeLinkItems(input.social_links, 30),
+    external_links: sanitizeLinkItems(input.external_links, 30),
+  };
 }
 
 function collectDescendantFolderIds(
@@ -964,15 +1126,163 @@ Deno.serve(async (req) => {
       return jsonResponse({ ok: true });
     }
 
+    // ---- COLLECTIVE MEDIA (PRIVATE STORAGE) ----
+    if (op === "sign_collective_media_upload") {
+      const scope = String(body?.scope || "member");
+      if (scope !== "logo" && scope !== "member") {
+        return errorResponse("Invalid collective media scope", 400);
+      }
+      const rawFileName = String(body?.fileName || "");
+      const fileSize = Number(body?.fileSize || 0);
+      const memberIdRaw = String(body?.memberId || crypto.randomUUID());
+      const replacingPath = isValidCollectiveStoragePath(body?.replacingPath);
+
+      if (!rawFileName || fileSize <= 0) {
+        return errorResponse("Invalid collective image metadata", 400);
+      }
+
+      const safeFileName = sanitizeFileName(rawFileName);
+      const extIdx = safeFileName.lastIndexOf(".");
+      const ext = extIdx >= 0 ? safeFileName.slice(extIdx).toLowerCase() : "";
+      if (!ALLOWED_COLLECTIVE_IMAGE_EXTENSIONS.has(ext)) {
+        return errorResponse("Collective images must be PNG, JPG, WEBP, or GIF", 400);
+      }
+
+      const { data: settingsRow } = await supabase
+        .from("site_settings")
+        .select("max_file_size_bytes, storage_quota_bytes, collective_info")
+        .eq("id", 1)
+        .single();
+
+      const maxBytes = Number(settingsRow?.max_file_size_bytes ?? 31457280);
+      const quotaBytes = Number(settingsRow?.storage_quota_bytes ?? 1073741824);
+      if (fileSize > maxBytes) {
+        return errorResponse(
+          `Image exceeds maximum file size limit (${Math.round(maxBytes / (1024 * 1024))} MB)`,
+          400,
+        );
+      }
+
+      await supabase.from("quota_reservations").delete().lt("expires_at", new Date().toISOString());
+
+      const [{ data: activeFiles }, { data: activeRes }] = await Promise.all([
+        supabase.from("files").select("size_bytes, preview_size_bytes").eq("status", "active"),
+        supabase.from("quota_reservations").select("reserved_bytes"),
+      ]);
+
+      const filesUsed = (activeFiles ?? []).reduce(
+        (acc, f) => acc + Number(f.size_bytes || 0) + Number(f.preview_size_bytes || 0),
+        0,
+      );
+      const reservedUsed = (activeRes ?? []).reduce(
+        (acc, r) => acc + Number(r.reserved_bytes || 0),
+        0,
+      );
+      const infoObj = (settingsRow?.collective_info ?? {}) as Record<string, unknown>;
+      const collectiveUsed = sumCollectiveMediaBytes(infoObj);
+
+      let replacedBytes = 0;
+      if (replacingPath) {
+        if (infoObj.logo_image_path === replacingPath) {
+          replacedBytes = Math.max(0, Number(infoObj.logo_size_bytes || 0));
+        } else if (Array.isArray(infoObj.members)) {
+          const found = infoObj.members.find(
+            (m) => m && typeof m === "object" && (m as Record<string, unknown>).image_path === replacingPath,
+          ) as Record<string, unknown> | undefined;
+          if (found) replacedBytes = Math.max(0, Number(found.image_size_bytes || 0));
+        }
+      }
+
+      const deltaBytes = Math.max(0, fileSize - replacedBytes);
+      if (filesUsed + collectiveUsed + reservedUsed + deltaBytes > quotaBytes) {
+        return errorResponse("Storage quota reached. Image rejected by server.", 507);
+      }
+
+      let reservationId: string | null = null;
+      if (deltaBytes > 0) {
+        const { data: resRow, error: resErr } = await supabase
+          .from("quota_reservations")
+          .insert({
+            file_id: null,
+            reserved_bytes: deltaBytes,
+            expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+          })
+          .select("id")
+          .single();
+        if (resErr) return errorResponse(resErr.message, 500);
+        reservationId = resRow?.id ?? null;
+      }
+
+      const safeMemberKey = sanitizeFolderName(memberIdRaw).slice(0, 64);
+      const storagePath =
+        scope === "logo"
+          ? `collective/logo/${Date.now()}_${safeFileName}`
+          : `collective/members/${safeMemberKey}/${Date.now()}_${safeFileName}`;
+
+      const { data: signedUpload, error: signErr } = await supabase.storage
+        .from("collective-vault")
+        .createSignedUploadUrl(storagePath);
+
+      if (signErr || !signedUpload) {
+        if (reservationId) {
+          await supabase.from("quota_reservations").delete().eq("id", reservationId);
+        }
+        return errorResponse(signErr?.message || "Failed to create signed upload URL", 500);
+      }
+
+      return jsonResponse({ signedUpload, storagePath, reservationId });
+    }
+
+    if (op === "complete_collective_media_upload") {
+      const storagePath = isValidCollectiveStoragePath(body?.storagePath);
+      const reservationId = body?.reservationId ? String(body.reservationId) : null;
+      const fallbackSize = Number(body?.fileSize || 0);
+      const aborted = Boolean(body?.aborted);
+
+      if (reservationId) {
+        await supabase.from("quota_reservations").delete().eq("id", reservationId);
+      }
+
+      if (aborted) {
+        if (storagePath) {
+          await supabase.storage.from("collective-vault").remove([storagePath]);
+        }
+        return jsonResponse({ aborted: true });
+      }
+
+      if (!storagePath) {
+        return errorResponse("Invalid collective storagePath", 400);
+      }
+
+      const prefix = storagePath.split("/").slice(0, -1).join("/");
+      const objName = storagePath.split("/").pop();
+      const { data: objects, error: listErr } = await supabase.storage
+        .from("collective-vault")
+        .list(prefix, { limit: 100, search: objName });
+      const uploadedObj = !listErr && objects ? objects.find((o) => o.name === objName) : undefined;
+      if (!uploadedObj) {
+        return errorResponse("Uploaded collective image not found in storage bucket", 400);
+      }
+
+      const realSize = Number(uploadedObj.metadata?.size ?? fallbackSize);
+      return jsonResponse({ ok: true, storagePath, sizeBytes: realSize });
+    }
+
     // ---- SITE SETTINGS & PERMISSIONS ----
     if (op === "update_site_settings") {
+      const { data: existingSettings } = await supabase
+        .from("site_settings")
+        .select("collective_info")
+        .eq("id", 1)
+        .maybeSingle();
+
       const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
-      if (body?.collective_name !== undefined) updates.collective_name = String(body.collective_name);
-      if (body?.collective_tagline !== undefined) updates.collective_tagline = String(body.collective_tagline);
-      if (body?.collective_description !== undefined) updates.collective_description = String(body.collective_description);
-      if (body?.accent_color !== undefined) updates.accent_color = String(body.accent_color);
-      if (body?.footer_text !== undefined) updates.footer_text = String(body.footer_text);
-      if (body?.logo_ascii !== undefined) updates.logo_ascii = String(body.logo_ascii);
+      if (body?.collective_name !== undefined) updates.collective_name = String(body.collective_name).trim().slice(0, 140);
+      if (body?.collective_tagline !== undefined) updates.collective_tagline = String(body.collective_tagline).trim().slice(0, 240);
+      if (body?.collective_description !== undefined) updates.collective_description = String(body.collective_description).trim().slice(0, 2000);
+      if (body?.accent_color !== undefined) updates.accent_color = String(body.accent_color).trim().slice(0, 32);
+      if (body?.footer_text !== undefined) updates.footer_text = String(body.footer_text).trim().slice(0, 240);
+      if (body?.logo_ascii !== undefined) updates.logo_ascii = String(body.logo_ascii).slice(0, 1000);
       if (body?.max_file_size_bytes !== undefined) {
         const mb = Number(body.max_file_size_bytes);
         updates.max_file_size_bytes = Math.min(52428800, Math.max(1048576, Math.round(mb)));
@@ -982,7 +1292,18 @@ Deno.serve(async (req) => {
         updates.storage_quota_bytes = Math.max(10485760, Math.round(qb));
       }
       if (Array.isArray(body?.allowed_extensions)) updates.allowed_extensions = body.allowed_extensions;
-      if (body?.collective_info !== undefined) updates.collective_info = body.collective_info;
+
+      let removedCollectivePaths: string[] = [];
+      if (body?.collective_info !== undefined) {
+        const sanitizedInfo = sanitizeCollectiveInfo(body.collective_info);
+        const oldPaths = collectCollectiveMediaPaths(
+          existingSettings?.collective_info as Record<string, unknown> | undefined,
+        );
+        const newPaths = collectCollectiveMediaPaths(sanitizedInfo);
+        removedCollectivePaths = Array.from(oldPaths).filter((p) => !newPaths.has(p));
+        updates.collective_info = sanitizedInfo;
+      }
+
       if (body?.uploads_enabled !== undefined) updates.uploads_enabled = Boolean(body.uploads_enabled);
       if (body?.contributor_uploads_enabled !== undefined) {
         updates.contributor_uploads_enabled = Boolean(body.contributor_uploads_enabled);
@@ -1001,7 +1322,13 @@ Deno.serve(async (req) => {
         .select("*")
         .single();
       if (error) return errorResponse(error.message, 400);
-      return jsonResponse({ settings: data });
+
+      if (removedCollectivePaths.length > 0) {
+        await removeAndVerifyStorageObjects(supabase, "collective-vault", removedCollectivePaths);
+      }
+
+      const { data: stats } = await supabase.rpc("get_storage_stats");
+      return jsonResponse({ settings: data, stats });
     }
 
     if (op === "update_access_codes") {

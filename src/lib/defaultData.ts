@@ -24,27 +24,19 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   contributor_downloads_enabled: true,
   collective_info: {
     statement:
-      'Founded by independent media artists, sound designers, and creative coders, TD.BIO + OPX SOCIETY CLUB operates as an autonomous digital cyberspace for shared tools, live visual patches, and experimental internet culture.',
-    members: [
-      { name: 'M. Valenzuela', role: 'TouchDesigner / Systems', link: '' },
-      { name: 'S. Kurosawa', role: 'GLSL / Shader Synthesis', link: '' },
-      { name: 'A. Lindqvist', role: 'Resolume / Live Stage', link: '' },
-      { name: 'C. Mendoza', role: 'Net Art / Spatial Audio', link: '' },
-    ],
-    collaborations: [
-      'Laboratorio de Arte Sonoro — Buenos Aires',
-      'Transmediale Off-Grid Signal Exchange',
-      'Taller Experimental de Síntesis Visual',
-    ],
-    exhibitions: [
-      { year: '2026', title: 'SIGNAL_DECAY_04', venue: 'Centro Cultural Metropolitano' },
-      { year: '2025', title: 'MONOCHROME VECTOR STUDY', venue: 'Galeria Subterranea' },
-    ],
-    contact_email: 'archive@opxsociety.club',
-    external_links: [
-      { label: 'GitHub Repository', url: 'https://github.com' },
-      { label: 'Are.na Research Channel', url: 'https://www.are.na' },
-    ],
+      'Independent audiovisual collective, open archive, and experimental cyberspace for real-time synthesis, tools, and networked culture.',
+    secondary_description: '',
+    logo_image_path: null,
+    logo_size_bytes: 0,
+    logo_image_url: null,
+    members: [],
+    collaborations: [],
+    exhibitions: [],
+    projects: [],
+    residencies: [],
+    contact_email: '',
+    social_links: [],
+    external_links: [],
   },
   updated_at: new Date().toISOString(),
 };

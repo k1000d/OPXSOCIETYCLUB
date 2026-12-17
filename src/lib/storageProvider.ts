@@ -283,6 +283,75 @@ export class SupabaseStorageProvider implements StorageProvider {
       sessionToken,
     );
   }
+
+  async uploadCollectiveMedia(input: {
+    scope: 'logo' | 'member';
+    file: File;
+    memberId?: string;
+    replacingPath?: string | null;
+    sessionToken: string;
+  }): Promise<{ storagePath: string; sizeBytes: number }> {
+    const signed = await callEdgeFunction<{
+      signedUpload: { signedUrl: string };
+      storagePath: string;
+      reservationId: string | null;
+    }>(
+      'admin-manage',
+      {
+        op: 'sign_collective_media_upload',
+        scope: input.scope,
+        fileName: input.file.name,
+        fileSize: input.file.size,
+        memberId: input.memberId,
+        replacingPath: input.replacingPath || undefined,
+      },
+      input.sessionToken,
+    );
+
+    try {
+      await uploadBlobWithProgress(signed.signedUpload.signedUrl, input.file);
+      const completed = await callEdgeFunction<{
+        ok: boolean;
+        storagePath: string;
+        sizeBytes: number;
+      }>(
+        'admin-manage',
+        {
+          op: 'complete_collective_media_upload',
+          storagePath: signed.storagePath,
+          reservationId: signed.reservationId,
+          fileSize: input.file.size,
+          aborted: false,
+        },
+        input.sessionToken,
+      );
+      return {
+        storagePath: completed.storagePath,
+        sizeBytes: completed.sizeBytes,
+      };
+    } catch (err) {
+      await callEdgeFunction(
+        'admin-manage',
+        {
+          op: 'complete_collective_media_upload',
+          storagePath: signed.storagePath,
+          reservationId: signed.reservationId,
+          aborted: true,
+        },
+        input.sessionToken,
+      ).catch(() => {});
+      throw err;
+    }
+  }
+
+  async getCollectiveMediaUrls(): Promise<Record<string, string>> {
+    const res = await callEdgeFunction<{ urls?: Record<string, string> }>(
+      'storage-sign-download',
+      { action: 'collective_media_urls' },
+      null,
+    );
+    return res?.urls ?? {};
+  }
 }
 
 export const storageProvider = new SupabaseStorageProvider();

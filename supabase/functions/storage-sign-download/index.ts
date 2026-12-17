@@ -155,11 +155,52 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json();
-    const fileId = String(body?.fileId || "");
     const action = String(body?.action || "download");
+    const supabase = getServiceClient();
+
+    if (action === "collective_media_urls") {
+      const { data: settingsRow, error: sErr } = await supabase
+        .from("site_settings")
+        .select("collective_info")
+        .eq("id", 1)
+        .maybeSingle();
+      if (sErr) return errorResponse(sErr.message, 500);
+
+      const info = (settingsRow?.collective_info ?? {}) as Record<string, unknown>;
+      const activePaths = new Set<string>();
+      const addIfValid = (raw: unknown) => {
+        const cleaned = typeof raw === "string" ? raw.replace(/^\/+/, "").trim() : "";
+        if (cleaned && !cleaned.includes("..") && (cleaned.startsWith("collective/logo/") || cleaned.startsWith("collective/members/"))) {
+          activePaths.add(cleaned);
+        }
+      };
+      addIfValid(info.logo_image_path);
+      if (Array.isArray(info.members)) {
+        for (const m of info.members) {
+          if (m && typeof m === "object") {
+            addIfValid((m as Record<string, unknown>).image_path);
+          }
+        }
+      }
+
+      const urls: Record<string, string> = {};
+      await Promise.all(
+        Array.from(activePaths).map(async (path) => {
+          const { data: signed } = await supabase.storage
+            .from("collective-vault")
+            .createSignedUrl(path, 600);
+          if (signed?.signedUrl) {
+            urls[path] = signed.signedUrl;
+          }
+        }),
+      );
+
+      return jsonResponse({ urls, expiresInSeconds: 600 });
+    }
+
+    const fileId = String(body?.fileId || "");
     if (!fileId) return errorResponse("Missing fileId", 400);
 
-    const supabase = getServiceClient();
     const rawSession = await verifySessionToken(req.headers.get("x-collective-session"));
     const session = await resolveActiveSession(supabase, rawSession);
 

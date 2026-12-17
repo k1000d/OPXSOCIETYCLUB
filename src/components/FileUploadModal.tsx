@@ -257,7 +257,7 @@ export function FileUploadModal({
                 type="text"
                 value={contributorName}
                 onChange={(e) => setContributorName(e.target.value)}
-                placeholder="e.g. M. Valenzuela"
+                placeholder="Artist name or alias"
                 className="mt-1.5 w-full border border-[#333333] bg-black px-3 py-2 text-white focus:border-white focus:outline-none"
               />
             </div>

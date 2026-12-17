@@ -7,10 +7,11 @@ import {
   DEFAULT_SITE_SETTINGS,
 } from './defaultData';
 import { useCollectiveSession } from './sessionContext';
-import { callEdgeFunction } from './storageProvider';
+import { callEdgeFunction, storageProvider } from './storageProvider';
 import { isSupabaseConfigured, supabase } from './supabaseClient';
 import {
   ArchiveFile,
+  CollectiveInfo,
   FolderNode,
   FolderSizeEntry,
   LabProject,
@@ -63,11 +64,61 @@ interface PlatformDataContextValue {
   storageStats: StorageStats | null;
   protectedWorkshopIds: string[];
   protectedFolderIds: string[];
+  collectiveMediaUrls: Record<string, string>;
   refreshAll: () => Promise<void>;
   refreshStorageStats: () => Promise<void>;
+  refreshCollectiveMediaUrls: () => Promise<void>;
 }
 
 const PlatformDataContext = createContext<PlatformDataContextValue | null>(null);
+
+function normalizeCollectiveInfo(raw: Partial<CollectiveInfo> | undefined): CollectiveInfo {
+  const base = DEFAULT_SITE_SETTINGS.collective_info;
+  return {
+    statement: typeof raw?.statement === 'string' ? raw.statement : base.statement,
+    secondary_description:
+      typeof raw?.secondary_description === 'string' ? raw.secondary_description : '',
+    logo_image_path: typeof raw?.logo_image_path === 'string' ? raw.logo_image_path : null,
+    logo_size_bytes: Number(raw?.logo_size_bytes || 0),
+    logo_image_url: typeof raw?.logo_image_url === 'string' ? raw.logo_image_url : null,
+    members: Array.isArray(raw?.members) ? raw.members : [],
+    collaborations: Array.isArray(raw?.collaborations) ? raw.collaborations : [],
+    exhibitions: Array.isArray(raw?.exhibitions) ? raw.exhibitions : [],
+    projects: Array.isArray(raw?.projects) ? raw.projects : [],
+    residencies: Array.isArray(raw?.residencies) ? raw.residencies : [],
+    contact_email: typeof raw?.contact_email === 'string' ? raw.contact_email : '',
+    social_links: Array.isArray(raw?.social_links) ? raw.social_links : [],
+    external_links: Array.isArray(raw?.external_links) ? raw.external_links : [],
+  };
+}
+
+function getCollectiveMediaBytes(info: CollectiveInfo): number {
+  let total = info.logo_image_path ? Math.max(0, Number(info.logo_size_bytes || 0)) : 0;
+  for (const m of info.members) {
+    if (m.image_path) {
+      total += Math.max(0, Number(m.image_size_bytes || 0));
+    }
+  }
+  return total;
+}
+
+function mergeStorageStatsWithCollectiveMedia(
+  raw: StorageStats,
+  info: CollectiveInfo,
+): StorageStats {
+  if (raw.collective_media_bytes !== undefined) {
+    return raw;
+  }
+  const extra = getCollectiveMediaBytes(info);
+  if (extra <= 0) return raw;
+  const used = raw.used_bytes + extra;
+  return {
+    ...raw,
+    used_bytes: used,
+    collective_media_bytes: extra,
+    remaining_bytes: Math.max(0, raw.quota_bytes - used - raw.reserved_bytes),
+  };
+}
 
 export function PlatformDataProvider({ children }: { children: React.ReactNode }) {
   const { token, session, syncSessionFromServer } = useCollectiveSession();
@@ -92,6 +143,17 @@ export function PlatformDataProvider({ children }: { children: React.ReactNode }
   const [storageStats, setStorageStats] = useState<StorageStats | null>(null);
   const [protectedWorkshopIds, setProtectedWorkshopIds] = useState<string[]>([]);
   const [protectedFolderIds, setProtectedFolderIds] = useState<string[]>([]);
+  const [collectiveMediaUrls, setCollectiveMediaUrls] = useState<Record<string, string>>({});
+
+  const refreshCollectiveMediaUrls = useCallback(async () => {
+    if (!isSupabaseConfigured) return;
+    try {
+      const urls = await storageProvider.getCollectiveMediaUrls();
+      setCollectiveMediaUrls(urls);
+    } catch {
+      // Non-fatal if Edge Function hasn't been deployed yet
+    }
+  }, []);
 
   const refreshStorageStats = useCallback(async () => {
     if (!supabase) return;
@@ -106,7 +168,9 @@ export function PlatformDataProvider({ children }: { children: React.ReactNode }
         setStorageError(statsErr.message);
       } else if (data) {
         setStorageError(null);
-        setStorageStats(data as StorageStats);
+        setStorageStats(
+          mergeStorageStatsWithCollectiveMedia(data as StorageStats, settings.collective_info),
+        );
       }
 
       if (!sizesErr && Array.isArray(sizesData)) {
@@ -121,7 +185,7 @@ export function PlatformDataProvider({ children }: { children: React.ReactNode }
     } finally {
       setStatsRefreshing(false);
     }
-  }, []);
+  }, [settings.collective_info]);
 
   const refreshAll = useCallback(async () => {
     if (!supabase) {
@@ -148,20 +212,33 @@ export function PlatformDataProvider({ children }: { children: React.ReactNode }
         setError(settingsErr.message);
       }
 
+      let currentCollectiveInfo = DEFAULT_SITE_SETTINGS.collective_info;
       if (settingsRow) {
+        currentCollectiveInfo = normalizeCollectiveInfo(
+          (settingsRow as Partial<SiteSettings>).collective_info,
+        );
         const mergedSettings: SiteSettings = {
           ...DEFAULT_SITE_SETTINGS,
           ...(settingsRow as Partial<SiteSettings>),
-          collective_info: {
-            ...DEFAULT_SITE_SETTINGS.collective_info,
-            ...((settingsRow as Partial<SiteSettings>).collective_info ?? {}),
-          },
+          collective_info: currentCollectiveInfo,
         };
         setSettings(mergedSettings);
         document.documentElement.style.setProperty(
           '--accent',
           mergedSettings.accent_color || '#FFFFFF',
         );
+
+        const hasStoredCollectiveImages =
+          Boolean(currentCollectiveInfo.logo_image_path) ||
+          currentCollectiveInfo.members.some((m) => Boolean(m.image_path));
+        if (hasStoredCollectiveImages) {
+          storageProvider
+            .getCollectiveMediaUrls()
+            .then((urls) => setCollectiveMediaUrls(urls))
+            .catch(() => {});
+        } else {
+          setCollectiveMediaUrls({});
+        }
       }
 
       if (netArtRows) setNetArtLinks(netArtRows as NetArtLink[]);
@@ -170,7 +247,9 @@ export function PlatformDataProvider({ children }: { children: React.ReactNode }
         setStorageError(statsErr.message);
       } else if (statsData) {
         setStorageError(null);
-        setStorageStats(statsData as StorageStats);
+        setStorageStats(
+          mergeStorageStatsWithCollectiveMedia(statsData as StorageStats, currentCollectiveInfo),
+        );
       }
 
       if (Array.isArray(sizesData)) {
@@ -414,8 +493,10 @@ export function PlatformDataProvider({ children }: { children: React.ReactNode }
         storageStats,
         protectedWorkshopIds,
         protectedFolderIds,
+        collectiveMediaUrls,
         refreshAll,
         refreshStorageStats,
+        refreshCollectiveMediaUrls,
       }}
     >
       {children}
