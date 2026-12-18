@@ -1,4 +1,13 @@
-import { FolderNode, LabProject, NetArtLink, SiteSettings, Workshop } from '../types/platform';
+import {
+  FolderNode,
+  LabProject,
+  NetArtLink,
+  SharedResourceCategory,
+  SharedResourceDirectorySettings,
+  SharedResourceItem,
+  SiteSettings,
+  Workshop,
+} from '../types/platform';
 
 export const DEFAULT_ALLOWED_EXTENSIONS = [
   '.toe', '.tox', '.avc', '.avp', '.zip', '.rar', '.pdf', '.txt',
@@ -211,3 +220,56 @@ export const BLUEPRINT_WORKSHOP_FOLDERS: FolderNode[] = [
   created_at: '2026-12-01T00:00:00Z',
   updated_at: '2026-12-01T00:00:00Z',
 }));
+
+export const DEFAULT_SHARED_RESOURCE_DIRECTORY: SharedResourceDirectorySettings = {
+  id: 1,
+  title: 'Shared Resources',
+  description: 'Collaborative hyperlink directory shared across collective workshops.',
+  ascii_art:
+    '+------------------------------------------+\n| INDEX // SHARED_RESOURCES.DIR            |\n+------------------------------------------+',
+  updated_at: '2026-12-01T00:00:00Z',
+};
+
+export const BUILTIN_SHARED_RESOURCE_CATEGORIES: SharedResourceCategory[] = [
+  { id: 'seed-cat-3d', title: '3D & RESOURCES', description: '', ascii_art: '', sort_order: 0, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-cat-oss', title: 'OPEN SOURCE', description: '', ascii_art: '', sort_order: 1, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-cat-td', title: 'TOUCHDESIGNER MASTERS', description: '', ascii_art: '', sort_order: 2, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-cat-comm', title: 'COMMUNITIES', description: '', ascii_art: '', sort_order: 3, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-cat-cc', title: 'CREATIVE CODING & LIVE CODING', description: '', ascii_art: '', sort_order: 4, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-cat-weird', title: 'WEIRD INTERNET', description: '', ascii_art: '', sort_order: 5, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+];
+
+export const BUILTIN_SHARED_RESOURCES: SharedResourceItem[] = [
+  // 3D & RESOURCES
+  { id: 'seed-res-1', category_id: 'seed-cat-3d', title: 'Meshy AI', url: 'https://www.meshy.ai/workspace', description: 'Generación de modelos 3D mediante IA. Consultar los límites gratuitos y la disponibilidad de Meshy 4.', contributor_name: null, sort_order: 0, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-2', category_id: 'seed-cat-3d', title: 'Poly Haven', url: 'https://polyhaven.com/hdris', description: 'Biblioteca de HDRI.', contributor_name: null, sort_order: 1, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  // OPEN SOURCE
+  { id: 'seed-res-3', category_id: 'seed-cat-oss', title: 'TiXL', url: 'https://tixl.app/', description: 'Alternativa a TouchDesigner.', contributor_name: null, sort_order: 0, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-4', category_id: 'seed-cat-oss', title: 'Pure Data', url: 'https://puredata.info/', description: 'Programación visual para música interactiva y obras multimedia.', contributor_name: null, sort_order: 1, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-5', category_id: 'seed-cat-oss', title: 'PlugData', url: 'https://plugdata.org/', description: 'Interfaz moderna para Pure Data, similar a Max.', contributor_name: null, sort_order: 2, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-6', category_id: 'seed-cat-oss', title: 'Chataigne', url: 'https://benjamin.kuperberg.fr/chataigne/en#about', description: 'Conexión entre DMX, Arduino, TouchDesigner y otros sistemas audiovisuales.', contributor_name: null, sort_order: 3, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  // TOUCHDESIGNER MASTERS
+  { id: 'seed-res-7', category_id: 'seed-cat-td', title: 'AllTD Japan', url: 'https://alltd.org/category/japanese/', description: 'Tutoriales de TouchDesigner.', contributor_name: null, sort_order: 0, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-8', category_id: 'seed-cat-td', title: 'Jascha Süss', url: 'https://youtube.com/@jaschasuess?si=42KbVXHXxQCbZ4Ng', description: '', contributor_name: null, sort_order: 1, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-9', category_id: 'seed-cat-td', title: 'Paketa', url: 'https://youtube.com/@paketa12?si=UdXIoD-oDT-Gd9ac', description: 'Texturas.', contributor_name: null, sort_order: 2, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-10', category_id: 'seed-cat-td', title: 'Gnomalab', url: 'https://www.youtube.com/@gnomalab', description: '', contributor_name: null, sort_order: 3, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-11', category_id: 'seed-cat-td', title: 'Blankensmithing', url: 'https://youtube.com/@blankensmithing?si=HmBgvUw37OzzC4k_', description: 'Interactividad.', contributor_name: null, sort_order: 4, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  // COMMUNITIES
+  { id: 'seed-res-12', category_id: 'seed-cat-comm', title: 'Netseque', url: 'https://discord.com/invite/2vzaMhybyc', description: 'Comunidad de net art, HTML y jams.', contributor_name: null, sort_order: 0, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-13', category_id: 'seed-cat-comm', title: 'Pouët', url: 'https://www.pouet.net/faq.php', description: 'Comunidad demoscene.', contributor_name: null, sort_order: 1, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-14', category_id: 'seed-cat-comm', title: 'ShaderToy', url: 'https://www.shadertoy.com/', description: 'Comunidad de creación de shaders.', contributor_name: null, sort_order: 2, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  // CREATIVE CODING & LIVE CODING
+  { id: 'seed-res-15', category_id: 'seed-cat-cc', title: 'p5.js', url: 'https://p5js.org/', description: '', contributor_name: null, sort_order: 0, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-16', category_id: 'seed-cat-cc', title: 'Hydra', url: 'https://hydra.ojack.xyz/', description: '', contributor_name: null, sort_order: 1, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-17', category_id: 'seed-cat-cc', title: 'Processing', url: 'https://processing.org/', description: '', contributor_name: null, sort_order: 2, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-18', category_id: 'seed-cat-cc', title: 'openFrameworks', url: 'https://openframeworks.cc/', description: '', contributor_name: null, sort_order: 3, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-19', category_id: 'seed-cat-cc', title: 'The Force', url: 'https://shawnlawson.github.io/The_Force/', description: 'Live coding.', contributor_name: null, sort_order: 4, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-20', category_id: 'seed-cat-cc', title: 'The Book of Shaders', url: 'https://thebookofshaders.com/', description: '', contributor_name: null, sort_order: 5, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-21', category_id: 'seed-cat-cc', title: 'Ilithya', url: 'https://www.ilithya.rocks/teaching/', description: 'Recursos educativos sobre shaders.', contributor_name: null, sort_order: 6, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  // WEIRD INTERNET
+  { id: 'seed-res-22', category_id: 'seed-cat-weird', title: 'GifyPet', url: 'https://gifypet.neocities.org/', description: 'Crea tu propia mascota virtual.', contributor_name: null, sort_order: 0, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-23', category_id: 'seed-cat-weird', title: 'Blinkies Cafe', url: 'https://blinkies.cafe/?s=0093-cats', description: '', contributor_name: null, sort_order: 1, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-24', category_id: 'seed-cat-weird', title: 'PixelSynth', url: 'https://ojack.xyz/PIXELSYNTH/', description: '', contributor_name: null, sort_order: 2, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-25', category_id: 'seed-cat-weird', title: 'Forever Demoscene', url: 'https://forever.zeroteam.sk/download.htm', description: '', contributor_name: null, sort_order: 3, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+  { id: 'seed-res-26', category_id: 'seed-cat-weird', title: 'Chromaplane', url: 'https://koma-elektronik.com/chromaplane/chromaplane-tuning.html?note1=84&note2=92&note3=95&note4=90&note5=70&note6=73&note7=75&note8=47&note9=63&note10=66', description: '', contributor_name: null, sort_order: 4, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' },
+];

@@ -24,3 +24,6 @@ verify_jwt = false
 
 [functions.admin-manage]
 verify_jwt = false
+
+[functions.shared-resources-manage]
+verify_jwt = false

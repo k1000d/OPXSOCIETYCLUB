@@ -2,6 +2,7 @@ import { Lock, QrCode, X } from 'lucide-react';
 import QRCode from 'qrcode';
 import React, { useEffect, useState } from 'react';
 import { FileExplorer } from '../components/FileExplorer';
+import { SharedResourcesDirectory } from '../components/SharedResourcesDirectory';
 import { usePlatformData } from '../lib/platformDataContext';
 import { useCollectiveSession } from '../lib/sessionContext';
 import { Workshop } from '../types/platform';
@@ -264,6 +265,9 @@ export function WorkshopsPage({
           )}
         </div>
       )}
+
+      {/* Global Collaborative Shared Resources Directory */}
+      <SharedResourcesDirectory />
 
       {qrModalWorkshop && (
         <div

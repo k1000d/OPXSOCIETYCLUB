@@ -4,6 +4,9 @@ import {
   BLUEPRINT_WORKSHOP_FOLDERS,
   BUILTIN_LAB_PROJECTS,
   BUILTIN_NET_ART_SEED,
+  BUILTIN_SHARED_RESOURCE_CATEGORIES,
+  BUILTIN_SHARED_RESOURCES,
+  DEFAULT_SHARED_RESOURCE_DIRECTORY,
   DEFAULT_SITE_SETTINGS,
 } from './defaultData';
 import { useCollectiveSession } from './sessionContext';
@@ -17,6 +20,9 @@ import {
   LabProject,
   NetArtLink,
   SessionInfo,
+  SharedResourceCategory,
+  SharedResourceDirectorySettings,
+  SharedResourceItem,
   SiteSettings,
   StorageStats,
   Workshop,
@@ -61,11 +67,15 @@ interface PlatformDataContextValue {
   folderSizes: Record<string, FolderSizeEntry>;
   netArtLinks: NetArtLink[];
   labProjects: LabProject[];
+  sharedResourceDirectory: SharedResourceDirectorySettings;
+  sharedResourceCategories: SharedResourceCategory[];
+  sharedResources: SharedResourceItem[];
   storageStats: StorageStats | null;
   protectedWorkshopIds: string[];
   protectedFolderIds: string[];
   collectiveMediaUrls: Record<string, string>;
   refreshAll: () => Promise<void>;
+  refreshSharedResources: () => Promise<void>;
   refreshStorageStats: () => Promise<void>;
   refreshCollectiveMediaUrls: () => Promise<void>;
 }
@@ -140,6 +150,14 @@ export function PlatformDataProvider({ children }: { children: React.ReactNode }
     isSupabaseConfigured ? [] : BUILTIN_NET_ART_SEED,
   );
   const [labProjects, setLabProjects] = useState<LabProject[]>(BUILTIN_LAB_PROJECTS);
+  const [sharedResourceDirectory, setSharedResourceDirectory] =
+    useState<SharedResourceDirectorySettings>(DEFAULT_SHARED_RESOURCE_DIRECTORY);
+  const [sharedResourceCategories, setSharedResourceCategories] = useState<
+    SharedResourceCategory[]
+  >(isSupabaseConfigured ? [] : BUILTIN_SHARED_RESOURCE_CATEGORIES);
+  const [sharedResources, setSharedResources] = useState<SharedResourceItem[]>(
+    isSupabaseConfigured ? [] : BUILTIN_SHARED_RESOURCES,
+  );
   const [storageStats, setStorageStats] = useState<StorageStats | null>(null);
   const [protectedWorkshopIds, setProtectedWorkshopIds] = useState<string[]>([]);
   const [protectedFolderIds, setProtectedFolderIds] = useState<string[]>([]);
@@ -152,6 +170,41 @@ export function PlatformDataProvider({ children }: { children: React.ReactNode }
       setCollectiveMediaUrls(urls);
     } catch {
       // Non-fatal if Edge Function hasn't been deployed yet
+    }
+  }, []);
+
+  const refreshSharedResources = useCallback(async () => {
+    if (!supabase) return;
+    try {
+      const [{ data: dirRow, error: dirErr }, { data: catRows, error: catErr }, { data: itemRows, error: itemErr }] =
+        await Promise.all([
+          supabase.from('shared_resource_directory').select('*').eq('id', 1).maybeSingle(),
+          supabase
+            .from('shared_resource_categories')
+            .select('*')
+            .order('sort_order', { ascending: true })
+            .order('created_at', { ascending: true }),
+          supabase
+            .from('shared_resources')
+            .select('*')
+            .order('sort_order', { ascending: true })
+            .order('created_at', { ascending: true }),
+        ]);
+
+      if (!dirErr && dirRow) {
+        setSharedResourceDirectory({
+          ...DEFAULT_SHARED_RESOURCE_DIRECTORY,
+          ...(dirRow as Partial<SharedResourceDirectorySettings>),
+        });
+      }
+      if (!catErr && Array.isArray(catRows)) {
+        setSharedResourceCategories(catRows as SharedResourceCategory[]);
+      }
+      if (!itemErr && Array.isArray(itemRows)) {
+        setSharedResources(itemRows as SharedResourceItem[]);
+      }
+    } catch {
+      // Graceful if 0009 migration has not been applied yet
     }
   }, []);
 
@@ -207,6 +260,8 @@ export function PlatformDataProvider({ children }: { children: React.ReactNode }
         supabase.rpc('get_storage_stats'),
         supabase.rpc('get_folder_sizes'),
       ]);
+
+      void refreshSharedResources();
 
       if (settingsErr) {
         setError(settingsErr.message);
@@ -490,11 +545,15 @@ export function PlatformDataProvider({ children }: { children: React.ReactNode }
         folderSizes,
         netArtLinks,
         labProjects,
+        sharedResourceDirectory,
+        sharedResourceCategories,
+        sharedResources,
         storageStats,
         protectedWorkshopIds,
         protectedFolderIds,
         collectiveMediaUrls,
         refreshAll,
+        refreshSharedResources,
         refreshStorageStats,
         refreshCollectiveMediaUrls,
       }}

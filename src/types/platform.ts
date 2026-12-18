@@ -178,6 +178,36 @@ export interface FolderSizeEntry {
   direct_file_count: number;
 }
 
+export interface SharedResourceDirectorySettings {
+  id: number;
+  title: string;
+  description: string;
+  ascii_art: string;
+  updated_at: string;
+}
+
+export interface SharedResourceCategory {
+  id: string;
+  title: string;
+  description: string;
+  ascii_art: string;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SharedResourceItem {
+  id: string;
+  category_id: string;
+  title: string;
+  url: string;
+  description: string;
+  contributor_name: string | null;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export type SessionRole = 'public' | 'workshop' | 'contributor' | 'admin';
 
 export interface SessionInfo {
